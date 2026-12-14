@@ -266,7 +266,9 @@ export function ModuleSubscriptionSummary({
                 brand name rather than leaving the last four on a line of their own. */}
             <CardBrand brand={card.brand} label={card.brand_label} />
             <span className="sub-pay-name">
-              {card.last4 ? (
+              {card.last4 && !MULTI_BILLING_ACCOUNTS ? (
+                `${card.brand_label} ${card.last4}`
+              ) : card.last4 ? (
                 <>
                   {card.brand_label} <span className="card-last4">ending in {card.last4}</span>
                 </>
@@ -284,10 +286,14 @@ export function ModuleSubscriptionSummary({
                 the card. Added because without it a payer who picks the wrong card on
                 this step cannot correct it until onboarding is over and they find the
                 payer portal. */}
-            {/* One card per subscriber (2026-12-12): the card every entity is charged to. */}
-            <button type="button" className="sub-pay-change" onClick={onOpenBilling}>
-              {MULTI_BILLING_ACCOUNTS ? "Change" : "Change card"}
-            </button>
+            {/* One default card per subscriber (2026-12-12, corrected 2026-12-14): the card every
+                entity is charged to, READ ONLY ("Visa 4242") - cards are managed on minty-web's
+                Billing page, so no "Change card" here; "Add card" below while there is none. */}
+            {MULTI_BILLING_ACCOUNTS ? (
+              <button type="button" className="sub-pay-change" onClick={onOpenBilling}>
+                Change
+              </button>
+            ) : null}
           </span>
         ) : (
           /* A button, not a link: it opens a dialog rather than going anywhere, and a

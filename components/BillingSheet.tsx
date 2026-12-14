@@ -851,19 +851,16 @@ export default function BillingSheet({
      note at the top of the file. `is-list` is the fallback while the wallet loads, so the
      dialog does not resize under the payer the moment it knows what to show. */
   const stage = saved ? "done" : adding ? "form" : "list";
-  /* One account per payer, ONE CARD (`MULTI_BILLING_ACCOUNTS` off, owner 2026-12-12): a payer
-     who has one sees the card it charges, read only ("Charged to"), and "Change card" - the
-     card they save REPLACES it (the server detaches the old one), on that account. With none,
-     "Add card" opens their first account, once, for every entity they pay for. */
+  /* One account per payer, ONE DEFAULT CARD (`MULTI_BILLING_ACCOUNTS` off, owner 2026-12-12,
+     corrected 2026-12-14): a payer who has one sees the card every entity is charged to, READ
+     ONLY ("Charged to", its mark and "Visa 4242") - cards are managed on minty-web's Billing
+     page, so there is no "Change card" here. With no card yet, "Add card" opens their first
+     account, once, for every entity they pay for; that card is the default. */
   const oneAccount = !MULTI_BILLING_ACCOUNTS && accounts.length > 0 ? accounts[0] : null;
   const charged = oneAccount ? (methods.find((m) => m.id === oneAccount.default_id) ?? null) : null;
   const listTitle = MULTI_BILLING_ACCOUNTS || !oneAccount ? "Payment Methods" : "Payment method";
   const listLabel = MULTI_BILLING_ACCOUNTS || !oneAccount ? "Payment methods" : "Payment method";
-  const formTitle = MULTI_BILLING_ACCOUNTS
-    ? "New billing account"
-    : charged
-      ? "Change card"
-      : "Add card";
+  const formTitle = MULTI_BILLING_ACCOUNTS ? "New billing account" : "Add card";
 
   const body = (
     <div
@@ -1013,7 +1010,9 @@ export default function BillingSheet({
                             ("Visa •••• 4121") used where a card has to fit in a sentence.
                             A wallet has no last4 to end in, so it keeps the server's. */}
                           <span className="billing-pm-label">
-                            {m.last4 ? (
+                            {readOnly && m.last4 ? (
+                              `${m.brand_label} ${m.last4}`
+                            ) : m.last4 ? (
                               <>
                                 {m.brand_label}{" "}
                                 <span className="card-last4">ending in {m.last4}</span>
@@ -1059,13 +1058,17 @@ export default function BillingSheet({
               )}
             </ul>
 
-            <button type="button" className="billing-add" onClick={openCardForm} disabled={saving}>
-              {MULTI_BILLING_ACCOUNTS || !oneAccount
-                ? "Add New Card"
-                : charged
-                  ? "Change card"
-                  : "Add card"}
-            </button>
+            {/* One default card per subscriber: "Add card" only while there is none to charge. */}
+            {MULTI_BILLING_ACCOUNTS || !oneAccount || !charged ? (
+              <button
+                type="button"
+                className="billing-add"
+                onClick={openCardForm}
+                disabled={saving}
+              >
+                {MULTI_BILLING_ACCOUNTS || !oneAccount ? "Add New Card" : "Add card"}
+              </button>
+            ) : null}
 
             {error ? (
               <p className="billing-error" role="alert">

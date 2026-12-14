@@ -82,11 +82,14 @@ its cards (plus cards on no account) only (`oneAccountOnly`), and its _Add New C
 TO that account - no email or company fields, the card sent with `billing_group_id` - instead
 of opening another. A payer with no account still gets the
 "New billing account" form. minty-web and minty-subscription-api carry the same switch.
-**And one card** (owner, 2026-12-12, same switch): with an account the sheet is "Payment method" -
-"Charged to" the account's card, read only (no radio, no other card), Confirm, and _Change card_
-(_Add card_ when it has none; an expired card shuts Confirm). The card saved there REPLACES the
-account's card (the server detaches the old one), titled "Change card"; a payer with no account
-gets the first-account form titled "Add card". Step 2's summary link reads _Change card_. The
+**And one default card** (owner, 2026-12-12, same switch; corrected twice 2026-12-14 - one
+DEFAULT card every entity is charged to, any number of saved cards, MANAGED ON minty-web's
+BILLING PAGE ONLY): with an account the sheet is "Payment method" - "Charged to" the account's
+card, its mark and "Visa 4242", read only (no radio, no other card), and Confirm; no _Change
+card_, and _Add card_ only when the payer has no card yet (an expired default shuts Confirm, and
+is changed on the Billing page). The first card is the default (minty-subscription-api's
+`make_default`; nothing is ever detached); a payer with no account gets the first-account form
+titled "Add card". Step 2's summary shows the card read only ("Visa 4242"), or _Add card_. The
 form's Save is _Save card_, and the "Charged to" card shows no account name (2026-12-14).
 
 **Countries Minty is not offered in** (the user, 2026-12-09: the EU, the EEA, the UK and their

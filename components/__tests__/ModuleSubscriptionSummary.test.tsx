@@ -68,7 +68,9 @@ describe("ModuleSubscriptionSummary payment method", () => {
     expect(chip!.querySelectorAll("circle")).toHaveLength(2);
   });
 
-  it('keeps "ending in 4444" together', () => {
+  // One default card per subscriber (`MULTI_BILLING_ACCOUNTS` off, the user 2026-12-14): the
+  // card every entity is charged to, read only - "Mastercard 4444", and no Change card.
+  it("shows the default card as brand and last four, with no Change card", () => {
     const { container } = renderWith({
       id: "pm_1",
       brand: "mastercard",
@@ -76,7 +78,7 @@ describe("ModuleSubscriptionSummary payment method", () => {
       last4: "4444",
     });
     const name = container.querySelector(".sub-pay-name")!;
-    expect(name).toHaveTextContent("Mastercard ending in 4444");
-    expect(name.querySelector(".card-last4")).toHaveTextContent("ending in 4444");
+    expect(name).toHaveTextContent(/^Mastercard 4444$/);
+    expect(container.querySelector(".sub-pay-change")).toBeNull();
   });
 });
