@@ -5,7 +5,7 @@
  * minty-web/components/ui/ConfirmDialog.tsx in this app's plain CSS (`.mw-dialog*` in
  * app/globals.css) - the title with Minty beside it, the sentences, the grey-edged way back and the
  * confirming button in the tone the change calls for (teal to add, orange to change, red to take
- * away). Escape and the backdrop take the way back; while the change is applied nothing closes it.
+ * away). Escape takes the way back; while the change is applied nothing closes it.
  * minty-web's is the design source: change them together.
  */
 

@@ -2118,7 +2118,6 @@ export default function OnboardingApp() {
           <div
             className="skip-modal-overlay"
             role="presentation"
-            onClick={() => setNeedsXeroPrompt(false)}
             style={{
               position: "fixed",
               inset: 0,

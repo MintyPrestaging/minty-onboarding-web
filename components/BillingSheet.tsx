@@ -579,9 +579,9 @@ function CardAdded({
  * @param {Function} props.onClose    dismissed — the caller keeps them on the step
  * @param {Function} props.onDone     consent recorded; the caller flips its own state
  *
- * CLOSING DOES NOT NAVIGATE. The X, Esc and a click on the backdrop all mean "not now,
- * I'm still reading" and leave the payer on the step — a stray click outside a dialog is
- * not a decision about billing.
+ * CLOSING DOES NOT NAVIGATE. The X and Esc mean "not now,
+ * I'm still reading" and leave the payer on the step. A click on the backdrop does nothing
+ * (the user, 2026-12-14).
  *
  * THE CARD IS OPTIONAL, AND THIS DIALOG IS NEVER IN ANYBODY'S WAY. It is opened only when
  * a payer asks for it — "Add card" in the subscription summary, or the All Set step — and
@@ -863,13 +863,7 @@ export default function BillingSheet({
   const formTitle = MULTI_BILLING_ACCOUNTS ? "New billing account" : "Add card";
 
   const body = (
-    <div
-      className="billing-overlay"
-      role="presentation"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !saving) dismiss();
-      }}
-    >
+    <div className="billing-overlay" role="presentation">
       <div
         className={`billing-sheet is-${stage}`}
         role="dialog"

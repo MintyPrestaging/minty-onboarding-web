@@ -77,7 +77,7 @@ pettycashv3.entities WHERE id = '<id>';` — one row, `status = 'onboarding'`, t
 - [ ] A refused _Resend_ (429) counts down on its button ("Resend in Ns", disabled) until it may
       go again.
 - [ ] A pending invite's _Cancel_ first asks "Cancel the invitation to <email>?" (_Cancel invitation_ /
-      _Go back_; Escape and the backdrop go back) at 360 and 1440px, the long email wrapping in
+      _Go back_; Escape goes back, a backdrop click does nothing) at 360 and 1440px, the long email wrapping in
       the title. _Go back_ keeps it; _Cancel invitation_ removes it from the visible list (the row
       is revoked, not deleted, on the backend — only the UI effect is checkable here).
 - [ ] **DB:** `SELECT status FROM pettycashv3.invitation WHERE entity_id = '<id>' ORDER BY

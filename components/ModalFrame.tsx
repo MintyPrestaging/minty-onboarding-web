@@ -2,8 +2,8 @@
 
 /**
  * PORT of minty-web/components/ui/ModalFrame.tsx (Figma 04-G / section 06):
- * the page blurred behind a pale backdrop and one white card over it. Escape and a click on
- * the backdrop close it through `onDismiss`, unless `busy`.
+ * the page blurred behind a pale backdrop and one white card over it. Escape closes it through
+ * `onDismiss`, unless `busy`; a click on the backdrop never does (the user, 2026-12-14).
  *
  * Plain CSS (`.mw-modal*` in app/globals.css) rather than minty-web's Tailwind classes:
  * this app's Tailwind scan does not reliably pick up new arbitrary classes in dev.
@@ -20,7 +20,6 @@ export function ModalFrame({
   labelledBy,
   busy = false,
   onDismiss,
-  dismissLabel = "Close",
   className = "",
   children,
 }: {
@@ -28,8 +27,6 @@ export function ModalFrame({
   labelledBy: string;
   busy?: boolean;
   onDismiss: () => void;
-  /** What the backdrop button says to a screen reader. */
-  dismissLabel?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -47,13 +44,8 @@ export function ModalFrame({
   if (!mounted) return null;
   return createPortal(
     <div className="mw-modal">
-      <button
-        type="button"
-        aria-label={dismissLabel}
-        onClick={onDismiss}
-        disabled={busy}
-        className="mw-modal-backdrop"
-      />
+      {/* A click on the backdrop never closes it (the user, 2026-12-14); Escape and its buttons do. */}
+      <div aria-hidden="true" className="mw-modal-backdrop" />
       <div
         role="dialog"
         aria-modal="true"

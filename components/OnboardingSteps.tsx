@@ -992,8 +992,8 @@ export function StepConnectXero({
         </div>
       </div>
 
-      {/* The organisation picked on Xero is in use by another company. Escape and the
-          backdrop close it: nothing has changed yet, and the step still offers Connect. */}
+      {/* The organisation picked on Xero is in use by another company. Escape
+          closes it: nothing has changed yet, and the step still offers Connect. */}
       {xeroCurrency && (
         <ModalFrame labelledBy={currencyTitleId} onDismiss={closeCurrency} className="mw-dialog">
           {/* minty-web's NoticeDialog: ConfirmDialog with one button, as the conflict's Close. */}
@@ -2280,7 +2280,7 @@ export function StepInvite({
     setExpandedRows((prev) => ({ ...prev, [key]: !prev[key] }));
   // The prompt nudging the user to invite an accountant: the later steps need expertise.
   // Shown automatically on arrival at the Invite step (owner, 2026-11-26): "Go to invite" closes
-  // it and the user stays here (so do Escape and the backdrop); "Skip for now" moves straight on,
+  // it and the user stays here (so does Escape); "Skip for now" moves straight on,
   // as the foot of the page's "Add later" does.
   const [accountantPrompt, setAccountantPrompt] = useState(true);
   // The signed-in person's own email, so inviting yourself is refused as it is typed (owner,
@@ -2992,7 +2992,7 @@ export function StepAllSet({
              Both routes, deliberately: Done after adding a card and Confirm after picking
              a saved one each record consent, so neither is less finished than the other.
 
-             CLOSING IS STILL NOT FINISHING. The X, Esc and the backdrop go through
+             CLOSING IS STILL NOT FINISHING. The X and Esc go through
              `onClose` above and leave the payer here, which is the distinction this dialog
              has protected from the start.
 

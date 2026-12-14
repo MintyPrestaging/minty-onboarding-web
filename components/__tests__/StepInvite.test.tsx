@@ -2,13 +2,13 @@
 //
 // It opens on its own every time the step mounts, in minty-web's modal design, and recommends
 // inviting an accountant or bookkeeper (no "Xero" in it: owner, 2026-11-26). Two buttons: "Go to
-// invite" closes it and stays on the step (so do Escape and a click on the backdrop); "Skip for
+// invite" closes it and stays on the step (so does Escape; a click on the backdrop does nothing); "Skip for
 // now" goes straight to the next step.
 //
 // The email field refuses the signed-in person's own address as it is typed (owner, 2026-11-26):
 // "That's you ..." under the field and Send disabled. The API's 409 still stands behind it.
 
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StepInvite } from "../OnboardingSteps";
@@ -82,10 +82,13 @@ describe("StepInvite arrival prompt", () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  it("a click on the backdrop closes it and stays on the step", async () => {
+  it("a click on the backdrop does nothing (the user, 2026-12-14)", async () => {
     const { next } = renderStep();
-    await userEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(prompt()).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    const backdrop = prompt()!.parentElement!.firstElementChild!;
+    fireEvent.mouseDown(backdrop);
+    fireEvent.click(backdrop);
+    expect(prompt()).toBeInTheDocument();
     expect(next).not.toHaveBeenCalled();
   });
 });
@@ -152,7 +155,7 @@ describe("inviting yourself", () => {
 });
 
 // A sent invitation's Cancel asks first (plan item 6, 2026-11-20): "Cancel the invitation to <email>?"
-// - Cancel invitation sends POST /invite/cancel; Go back, Escape and the backdrop change nothing.
+// - Cancel invitation sends POST /invite/cancel; Go back and Escape change nothing.
 describe("cancelling a sent invitation", () => {
   const SENT = {
     id: "inv-1",
