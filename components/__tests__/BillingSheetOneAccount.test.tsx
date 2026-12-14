@@ -90,6 +90,8 @@ describe("the sheet's Add New Card", () => {
     const sheet = await screen.findByRole("dialog", { name: "Payment method" });
     expect(await screen.findByText("ending in 1111")).toBeInTheDocument();
     expect(screen.getByText("Charged to")).toBeInTheDocument();
+    // The card only - not the account's name.
+    expect(screen.queryByText("Acme Ltd")).toBeNull();
     // Nothing to choose: no other card, no radio.
     expect(screen.queryByText("ending in 2222")).toBeNull();
     expect(sheet.querySelector('input[type="radio"]')).toBeNull();

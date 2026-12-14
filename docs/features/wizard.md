@@ -86,7 +86,8 @@ of opening another. A payer with no account still gets the
 "Charged to" the account's card, read only (no radio, no other card), Confirm, and _Change card_
 (_Add card_ when it has none; an expired card shuts Confirm). The card saved there REPLACES the
 account's card (the server detaches the old one), titled "Change card"; a payer with no account
-gets the first-account form titled "Add card". Step 2's summary link reads _Change card_.
+gets the first-account form titled "Add card". Step 2's summary link reads _Change card_. The
+form's Save is _Save card_, and the "Charged to" card shows no account name (2026-12-14).
 
 **Countries Minty is not offered in** (the user, 2026-12-09: the EU, the EEA, the UK and their
 territories, Switzerland - `country_info.is_active` false). Step 1's Country lists only the

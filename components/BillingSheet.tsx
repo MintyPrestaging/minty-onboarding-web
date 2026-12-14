@@ -485,7 +485,8 @@ function CardForm({
           className="btn btn-primary billing-save"
           disabled={!stripe || busy || dead}
         >
-          {busy ? busyLabel : "Save billing account"}
+          {/* One card per payer: the form saves THE card, there is no account to name. */}
+          {busy ? busyLabel : MULTI_BILLING_ACCOUNTS ? "Save billing account" : "Save card"}
         </button>
       </div>
     </form>
@@ -983,7 +984,9 @@ export default function BillingSheet({
               {(!MULTI_BILLING_ACCOUNTS && oneAccount ? (charged ? [charged] : []) : methods).map(
                 (m) => {
                   const readOnly = !MULTI_BILLING_ACCOUNTS && Boolean(oneAccount);
-                  const company = companyByCard.get(m.id);
+                  // One card per payer: the account's name ("Success") is not shown - there is
+                  // only the card.
+                  const company = readOnly ? undefined : companyByCard.get(m.id);
                   return (
                     <li key={m.id}>
                       <label
