@@ -313,7 +313,7 @@ ticked there is no list and no Auto Fill. Restaurant & Food and a company with n
 **Electronic** and **Delivery** (Auto Fill: the old defaults). A retail shop, a service or a general business
 (`isNonCash` in `lib/wizardSteps.ts`; the API's `groups` says the same): one **Non-cash** list (titled **Electronic**, after its sales account, since 2026-11-17 - owner: Cash, Electronic and Delivery)
 (Auto Fill: Bank Transfer first - owner, 2026-11-17 - then Visa, Mastercard, UnionPay, Amex,
-Alipay, WeChat Pay, Octopus, FPS), posted as
+Alipay, WeChat Pay, Octopus, PayMe, JCB - the user confirmed this list 2026-12-14), posted as
 `electronic` with `delivery: []`. Petty Cash's daily closing, reports and Settings group them the
 same way. Tests: `components/__tests__/AccountingSetup.test.tsx`, `lib/__tests__/wizardSteps.test.ts`,
 `components/__tests__/StepSalesSetting.test.tsx` (Auto Fill's lists per business type; the lists per
