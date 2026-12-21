@@ -81,6 +81,8 @@ test("walks from Connect to All Set and finalizes the disposable entity", async 
     // Four of five pre-filled from the fixture's mapping_defaults...
     await expect(select(page, "Petty Cash Account")).toHaveValue(LABELS.pettyCashBank);
     await expect(select(page, "Deposit Bank Account")).toHaveValue(LABELS.depositBank);
+    // none saved yet: cash is added from the deposit bank until chosen (2026-12-21)
+    await expect(select(page, "Cash Addition Bank Account")).toHaveValue(LABELS.depositBank);
     await expect(select(page, "Director Personal Account")).toHaveValue(LABELS.director);
     await expect(select(page, "Cash Sales")).toHaveValue(LABELS.cashSale);
     // ...and the one it left out blocks Save & Next until it is chosen.
@@ -103,6 +105,7 @@ test("walks from Connect to All Set and finalizes the disposable entity", async 
         mapping: {
           pettycash: IDS.pettyCashBank,
           deposit: IDS.depositBank,
+          addition: IDS.depositBank,
           director: IDS.director,
           cash_sale: IDS.cashSale,
           discrepancy: IDS.discrepancy,

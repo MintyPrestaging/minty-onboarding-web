@@ -167,7 +167,7 @@ export type AccountCodesResponse = {
   contacts?: AccountOption[];
   /** Saved mapping, by role -> account id. */
   mapping_defaults?: Partial<
-    Record<"pettycash" | "deposit" | "director" | "cash_sale" | "discrepancy", string>
+    Record<"pettycash" | "deposit" | "addition" | "director" | "cash_sale" | "discrepancy", string>
   >;
   /** Saved contacts, by role -> contact id. */
   contact_defaults?: Partial<Record<"director" | "cash_sale" | "discrepancy", string>>;

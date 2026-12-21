@@ -85,6 +85,9 @@ export type PettyCashForm = {
   /** The five account mappings and three contacts hold LABELS, resolved to ids on save. */
   pcAccount: string;
   depositAccount: string;
+  /** The bank a company cash addition comes from (2026-12-21): may be the deposit bank. Optional
+   * so a draft saved before it reads as empty, then the deposit bank's choice. */
+  additionAccount?: string;
   directorCode: string;
   cashSalesCode: string;
   discrepancyCode: string;

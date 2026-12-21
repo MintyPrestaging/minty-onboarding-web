@@ -1774,6 +1774,7 @@ export function StepAccountCode({
   const expenseCodesRef = useRef<HTMLDivElement>(null);
   const pcAccountRef = useRef<HTMLDivElement>(null);
   const depositAccountRef = useRef<HTMLDivElement>(null);
+  const additionAccountRef = useRef<HTMLDivElement>(null);
   const directorCodeRef = useRef<HTMLDivElement>(null);
   const cashSalesCodeRef = useRef<HTMLDivElement>(null);
   const discrepancyCodeRef = useRef<HTMLDivElement>(null);
@@ -1782,8 +1783,10 @@ export function StepAccountCode({
   const labelsOf = (list: { label: string }[] | undefined) => (list || []).map((o) => o.label);
   const bankLabels = labelsOf(opts.bank);
   // Hide each chosen bank from the other dropdown — they can't be the same.
-  const pcBankOptions = bankLabels.filter((l) => l !== p.depositAccount);
+  const pcBankOptions = bankLabels.filter((l) => l !== p.depositAccount && l !== p.additionAccount);
   const depositBankOptions = bankLabels.filter((l) => l !== p.pcAccount);
+  // Cash may be added from the deposit bank, never from petty cash itself (2026-12-21).
+  const additionBankOptions = bankLabels.filter((l) => l !== p.pcAccount);
   const directorLabels = labelsOf(opts.director);
   const cashSaleLabels = labelsOf(opts.cashSale);
   const discrepancyLabels = labelsOf(opts.discrepancy);
@@ -1803,6 +1806,7 @@ export function StepAccountCode({
     { key: "expenseCodes", empty: !mappingOnly && noCodeTicked, ref: expenseCodesRef },
     { key: "pcAccount", empty: !p.pcAccount, ref: pcAccountRef },
     { key: "depositAccount", empty: !p.depositAccount, ref: depositAccountRef },
+    { key: "additionAccount", empty: !p.additionAccount, ref: additionAccountRef },
     { key: "directorCode", empty: !p.directorCode, ref: directorCodeRef },
     { key: "cashSalesCode", empty: cashSales && !p.cashSalesCode, ref: cashSalesCodeRef },
     { key: "discrepancyCode", empty: !p.discrepancyCode, ref: discrepancyCodeRef },
@@ -1894,11 +1898,26 @@ export function StepAccountCode({
           fields={[
             {
               label:
-                "Select bank account in Xero for actual bank that your entity uses to deposit and withdraw cash.",
+                "Select bank account in Xero for actual bank that your entity uses to deposit cash.",
               value: p.depositAccount || "",
               onChange: (v) => upd("depositAccount", v),
               options: depositBankOptions,
               error: showErrors && !p.depositAccount,
+            },
+          ]}
+        />
+
+        <PCSection
+          title="Cash Addition Bank Account"
+          cardRef={additionAccountRef}
+          fields={[
+            {
+              label:
+                "Select the bank account in Xero that your entity takes cash out of to add to petty cash.",
+              value: p.additionAccount || "",
+              onChange: (v) => upd("additionAccount", v),
+              options: additionBankOptions,
+              error: showErrors && !p.additionAccount,
             },
           ]}
         />

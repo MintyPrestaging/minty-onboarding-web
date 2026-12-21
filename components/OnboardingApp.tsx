@@ -1286,6 +1286,8 @@ export default function OnboardingApp() {
           expenseCodes: expenseCodesVal,
           pcAccount: labelFor(bank, md.pettycash),
           depositAccount: labelFor(bank, md.deposit),
+          // none saved yet: cash is added from the deposit bank until chosen (2026-12-21)
+          additionAccount: labelFor(bank, md.addition || md.deposit),
           directorCode: labelFor(director, md.director),
           cashSalesCode: labelFor(cashSale, md.cash_sale),
           discrepancyCode: labelFor(discrepancy, md.discrepancy),
@@ -1302,6 +1304,8 @@ export default function OnboardingApp() {
             expenseCodes: expenseCodesVal,
             pcAccount: prev.pettyCash.pcAccount || labelFor(bank, md.pettycash),
             depositAccount: prev.pettyCash.depositAccount || labelFor(bank, md.deposit),
+            additionAccount:
+              prev.pettyCash.additionAccount || labelFor(bank, md.addition || md.deposit),
             directorCode: prev.pettyCash.directorCode || labelFor(director, md.director),
             cashSalesCode: prev.pettyCash.cashSalesCode || labelFor(cashSale, md.cash_sale),
             discrepancyCode:
@@ -1337,6 +1341,7 @@ export default function OnboardingApp() {
     const mapping = {
       pettycash: idFor(accountOptions.bank, p.pcAccount),
       deposit: idFor(accountOptions.bank, p.depositAccount),
+      addition: idFor(accountOptions.bank, p.additionAccount || ""),
       director: idFor(accountOptions.director, p.directorCode),
       cash_sale:
         accountingOf(state).usesSalesCash === false

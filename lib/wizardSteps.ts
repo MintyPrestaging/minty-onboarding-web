@@ -212,6 +212,7 @@ export const initialState = (): WizardState => ({
     expenseCodes: { all: true, selected: {} },
     pcAccount: "",
     depositAccount: "",
+    additionAccount: "",
     directorCode: "",
     cashSalesCode: "",
     discrepancyCode: "",
