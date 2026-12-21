@@ -134,8 +134,8 @@ line since 2026-11-18, owner).
   Back leaves the step; its Save & Next opens 4.1. The side menu lists Business type, How Minty
   works, then Sales accounts and Expense accounts (Minty) or Connect to Xero and Expense accounts
   (Xero).
-- **4.1** _Use Minty independently_ (on to the sales accounts screen) or _Connect with Xero_ (`POST
-  /accounting/mode`). Xero opens today's Connect to Xero screen (its Back returns to 4.1), and the wizard goes on as before. A
+- **4.1** _Use Minty independently_ (on to the sales accounts screen) or _Connect with Xero_
+  (`POST /accounting/mode`). Xero opens today's Connect to Xero screen (its Back returns to 4.1), and the wizard goes on as before. A
   return from Xero (`?xero=…`) opens step 4 on Connect to Xero. Drawn as Figma 348:1018: two
   picture cards (`.acs-mode-*`), each its own crop of `public/accounting/mode-art.jpg` (the
   design's sheet, placed as the design places it), the design's radios (`radio-on/off.svg`) at the
