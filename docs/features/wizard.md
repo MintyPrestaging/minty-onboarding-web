@@ -91,6 +91,11 @@ is changed on the Billing page). The first card is the default (minty-subscripti
 `make_default`; nothing is ever detached); a payer with no account gets the first-account form
 titled "Add card". Step 2's summary shows the card read only ("Visa 4242"), or _Add card_. The
 form's Save is _Save card_, and the "Charged to" card shows no account name (2026-12-14).
+**_Remove_ under the card takes it off** (the user, 2026-12-21): `ConfirmDialog` "Remove this card?"
+(red _Remove_ / _Go back_), then `withdrawBilling` (`lib/billing.ts` -> `POST /billing/withdraw`)
+takes this entity off the card - the card stays on the billing account - and the row is re-read,
+so it shows _Add card_ again. That undoes the confirmation below: the trial lapses at its end
+instead of continuing. _Remove_ is red (`--color-action-danger`), a text button like _Change_ (not an ×, the user 2026-12-21); its target is 32px tall for a pointer, 44px for touch.
 
 **Countries Minty is not offered in** (the user, 2026-12-09: the EU, the EEA, the UK and their
 territories, Switzerland - `country_info.is_active` false). Step 1's Country lists only the
@@ -418,7 +423,9 @@ a wizard completed by a different member still credits the person who agreed to 
 **Card saved AND billing authorised confirms the step-2 modules** (the owner, 2026-12-12; minty-
 subscription-api, per-module activation): each module picked at step 2 is confirmed to continue
 after its trial (`confirmed_at` and an `activate` consent row, source `onboarding`) - at
-finalize, or at a later _Add Payment Now_. Saving a card alone confirms nothing.
+finalize, or at a later _Add Payment Now_. Saving a card alone confirms nothing. Removing the card
+on step 2 (_Remove_) undoes it, and All Set then offers _Add Payment Now_ again (`has_billing_consent`
+is consent AND the card on the entity).
 
 **A failed finalize is shown, not hidden (2026-10-06).** `completeOnboarding` checks
 `res.ok`; a failed finalize (or a network error) resolves `{ok: false, error}`, and the

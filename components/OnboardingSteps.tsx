@@ -17,7 +17,7 @@ import { fetchCountries, fetchCurrencies, fetchDialCodes } from "@/lib/refData";
 import { currencyForCountry } from "@/lib/countryCurrency";
 import { formatAmount } from "@/lib/amount";
 import { formatDate } from "@/lib/date";
-import { fetchBillingStatus } from "@/lib/billing";
+import { BillingError, fetchBillingStatus, withdrawBilling } from "@/lib/billing";
 import { urlFor } from "../lib/apiRoutes";
 import {
   EMAIL_ASCII_HINT,
@@ -507,6 +507,9 @@ export function StepSelectModule({
   const [saving, setSaving] = useState(false);
   const toast = useToast();
   const [billingOpen, setBillingOpen] = useState(false);
+  // Remove on the card (the user, 2026-12-21): asks first, then takes this entity off the card.
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const busy = saving;
 
   // What the billing sheet will quote. Computed from the same helper as the summary beside
@@ -575,6 +578,29 @@ export function StepSelectModule({
       live = false;
     };
   }, [token, state?.entity?.id, cardEpoch]);
+
+  /* REMOVING THE CARD UNDOES THE CONFIRMATION (the user, 2026-12-21). Adding a card here records
+   * consent, and that is what makes the trial continue after it ends; Remove takes this entity
+   * off the card again (`/billing/withdraw`), so the trial lapses at its end like a skipped
+   * sheet. The card stays on the billing account - other entities may be on it. The row is
+   * re-read rather than cleared by hand, so it shows "Add card" because the server says so. */
+  const removeCard = async () => {
+    if (removing || !state?.entity?.id) return;
+    setRemoving(true);
+    try {
+      await withdrawBilling(token, state.entity.id);
+      setRemoveOpen(false);
+      setCardAnswered(false);
+      setCardEpoch((n) => n + 1);
+      toast.success("Card removed. Your free trial will end when it runs out.");
+    } catch (err) {
+      toast.error(
+        err instanceof BillingError ? err.message : "Couldn't remove the card. Please try again.",
+      );
+    } finally {
+      setRemoving(false);
+    }
+  };
 
   /**
    * Save & Next — the only way forward, and the only route to billing.
@@ -693,6 +719,7 @@ export function StepSelectModule({
           card={savedCard}
           cardLoading={cardLoading}
           onOpenBilling={() => setBillingOpen(true)}
+          onRemoveCard={() => setRemoveOpen(true)}
         />
       </div>
       <div className={"step-nav module-nav" + wide}>
@@ -750,6 +777,21 @@ export function StepSelectModule({
             toast.success("Card saved — we'll bill this entity when the trial ends.");
           }}
         />
+      ) : null}
+      {removeOpen ? (
+        <ConfirmDialog
+          title="Remove this card?"
+          confirmLabel="Remove"
+          confirmTone="red"
+          busy={removing}
+          onConfirm={() => void removeCard()}
+          onBack={() => setRemoveOpen(false)}
+        >
+          <p className="mw-dialog-body">
+            Your free trial will end when it runs out instead of continuing on this card. The card
+            stays on your billing account.
+          </p>
+        </ConfirmDialog>
       ) : null}
     </>
   );
