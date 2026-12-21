@@ -3,6 +3,7 @@
 // Step content components. Each receives { state, set, next, back }.
 import { useState, useRef, useEffect, useCallback, type CSSProperties } from "react";
 import { useAmountInput } from "@minty/shared/amountInput";
+import { useContactTip } from "@minty/shared/contact";
 import { DatePicker } from "@minty/shared/ui";
 import AutofillButton from "./AutofillButton";
 import Icon from "./Icon";
@@ -1131,6 +1132,19 @@ export function StepConnectXero({
   );
 }
 
+/**
+ * What to count, said by Minty beside the cat (user, 2026-12-21): the Opening Balance step's info
+ * box moved into the cat's speech bubble (`useContactTip`), open on arrival. Module-level, so the
+ * cat is handed the same node every render.
+ */
+const OPENING_TIP = (
+  <>
+    Count the cash in your petty cash box at the start of that day and enter it here. Minty tracks
+    every expense and top-up from this amount.
+    <OpeningVideoLink />
+  </>
+);
+
 export function StepSalesSetting({
   state,
   set,
@@ -1405,6 +1419,7 @@ export function StepSalesSetting({
   const [nudgeOff, setNudgeOff] = useState(false);
   const [nudgeDue, setNudgeDue] = useState(false);
   const nudgeWaits = sub === "sales" && listsEmpty && !nudgeOff;
+  useContactTip(sub === "opening" ? OPENING_TIP : null);
   useEffect(() => {
     if (!nudgeWaits) return;
     const t = setTimeout(() => setNudgeDue(true), 5000);
@@ -1445,11 +1460,6 @@ export function StepSalesSetting({
         <p>Tell Minty how much cash you&apos;re starting with.</p>
       </div>
       <div className="pc-stack">
-        <InfoBox>
-          Count the cash in your petty cash box at the start of that day and enter it here. Minty
-          tracks every expense and top-up from this amount.
-          <OpeningVideoLink />
-        </InfoBox>
         <div
           className={"pc-card" + (showBalanceError && balanceEmpty ? " is-error" : "")}
           ref={balanceRef}

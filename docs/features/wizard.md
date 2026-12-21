@@ -297,9 +297,11 @@ company chose its Petty Cash codes in X3, so its step 6 stays the daily-closing 
 date** (the server's today by default, no TODAY badge: the shared `DatePicker`'s `todayTag={false}`, named by its label; a later
 day may be chosen since 2026-12-12 - the user: Minty's first report is the start date's and no other day's, so it opens on that
 day) and
-**Cash in your petty cash box on that day** (required). The ⓘ box: "Count the cash in your petty cash
-box at the start of that day and enter it here. Minty tracks every expense and top-up from this
-amount." plus **Watch how (1 min)**, a video pop-up (`components/steps/OpeningVideo.tsx`) drawn only
+**Cash in your petty cash box on that day** (required). No ⓘ box: Minty says it, in a speech bubble
+over the cat (or its tab, when tucked) at the bottom right, open on arrival with no close (user,
+2026-12-21; `OPENING_TIP` handed to `@minty/shared`'s `useContactTip`, v0.73): "Count the cash in
+your petty cash box at the start of that day and enter it here. Minty tracks every expense and
+top-up from this amount." plus **Watch how (1 min)**, a video pop-up (`components/steps/OpeningVideo.tsx`) drawn only
 once `lib/videos.ts`'s `OPENING_BALANCE_VIDEO` has the team's video URL (null until then: no link).
 **Skip for now** (beside Save & Exit, `StepNav`'s `skip`) posts `/opening-balance/skip`: the balance
 stays **not set** (never 0), the step's draft is cleared, `pettyCash.openingSkipped` makes step 5
@@ -492,7 +494,8 @@ that contract.
 the subtitle (`.page-head p`, `--ink-2`, a step darker than muted) is ONE short sentence, and
 anything the person must know is in ONE ⓘ box (`components/steps/InfoBox.tsx`, `.info-box`) right
 above the list or fields. No other grey help: no Auto Fill captions, no bottom notes, no field hints
-(the currency lock and the opening date's default are in the box), no section sub-lines, no ⓘ
+(the currency lock and the opening date's default are in the box; Opening Balance's is said by the
+Minty cat instead, user 2026-12-21), no section sub-lines, no ⓘ
 tooltips, no second notice. Kept: field labels, error and refusal messages, the error summary, a
 gated button's reason beside it (`.step-reminder`) and empty states. The module step has no box
 (the user, 2026-12-09): "No payment required today." sits under the Subscription Summary's
@@ -610,3 +613,7 @@ does not admit this origin) to accounts-api's `/api/me/contact`, which mails `CO
 the person as Reply-To. Since `@minty/shared` v0.49 the body is a multipart form
 (`contactFormData`) carrying up to 5 attached files (user, 2026-12-04); the proxy passes them on. Before "All Set" no company is sent (the host names none). Tested in
 `components/ui/__tests__/ContactLauncher.test.tsx`; `/contact/minty-cat.webp` is in `public/`.
+
+`setSidebarSession` primes the shared viewer (`primeViewer`) with the wizard's person (2026-12-21):
+the viewer is read once, when the cat mounts in the layout - before the wizard's effect has handed
+over a token - so until then the cat (drawn only for a known viewer) never appeared in onboarding.
