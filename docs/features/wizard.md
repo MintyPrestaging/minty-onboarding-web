@@ -127,8 +127,15 @@ every change as it is made through minty-onboarding-api's `/accounting` routes (
 so Save & Next only moves on. The side menu shows where the screen is (no "Accounting setup · N of M"
 line since 2026-11-18, owner).
 
-- **4.1** _Use Minty independently_ or _Connect with Xero_ (`POST /accounting/mode`). Xero opens
-  today's Connect to Xero screen (its Back returns to 4.1), and the wizard goes on as before. A
+- **The business type comes first (the user, 2026-12-21).** Step 4 opens on _What best describes
+  your business?_ (drawn as 4.2 below) on both paths, before 4.1, even when Xero is already
+  connected, and it is required: the API refuses 4.1 (409) and finalize until it is saved (minty-db
+  v0.37 refuses a live company without one). _None of these_ is saved as `other` (it was null). Its
+  Back leaves the step; its Save & Next opens 4.1. The side menu lists Business type, How Minty
+  works, then Sales accounts and Expense accounts (Minty) or Connect to Xero and Expense accounts
+  (Xero).
+- **4.1** _Use Minty independently_ (on to the sales accounts screen) or _Connect with Xero_ (`POST
+  /accounting/mode`). Xero opens today's Connect to Xero screen (its Back returns to 4.1), and the wizard goes on as before. A
   return from Xero (`?xero=…`) opens step 4 on Connect to Xero. Drawn as Figma 348:1018: two
   picture cards (`.acs-mode-*`), each its own crop of `public/accounting/mode-art.jpg` (the
   design's sheet, placed as the design places it), the design's radios (`radio-on/off.svg`) at the
@@ -146,7 +153,7 @@ line since 2026-11-18, owner).
   (onboarding-api), daily closing needs four accounts (step 6 hides the Cash Sales field) and step 7
   (Contact Setup) asks for no Cash Sales contact. On the Minty path the answer also adds that
   business type's sales accounts (the accounting team's set; changing the answer swaps them).
-- **The sales accounts screen (owner, 2026-11-17; Figma 464:73 row 1).** After 4.2 on the Minty path:
+- **The sales accounts screen (owner, 2026-11-17; Figma 464:73 row 1).** After 4.1 on the Minty path:
   _Your sales accounts_, three tick cards - Sales - Cash, Sales - Electronic Payment, Sales - Delivery
   (`SalesAccountsScreen`), under "How do your customers pay you? ..." - each with a plain line, no brand
   names (2026-11-26: "Cash received at the counter.", "Card, e-wallet and bank transfer payments.",
@@ -156,7 +163,7 @@ line since 2026-11-18, owner).
   (unticking it is "We bank all sales"); Electronic Payment and Delivery are
   `entities.sells_electronic` / `sells_delivery` (minty-db v0.11), NULL until chosen, when the
   business type picks (`salesTicksOf` in `lib/wizardSteps.ts`): Restaurant & Food takes both, a
-  retail shop, a service or a general business Electronic only, "None of these" neither - Sales -
+  retail shop, a service or a general business Electronic only, "None of these" (`other`) neither - Sales -
   Cash alone (owner, 2026-11-18); a company from before the questions keeps both.
 - **4.2 asks only the business type (owner, 2026-11-18).** The cash question ("How do you handle
   cash from sales?") is gone: the sales accounts screen's Sales - Cash tick is it. 4.2's save sends

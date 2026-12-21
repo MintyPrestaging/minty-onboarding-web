@@ -1,10 +1,11 @@
 "use client";
 
 // Step 4 - Accounting Setup (Xero optional; Figma LGkVZqcyxSIh6pp5ihDjXw node 348:1007), drawn in
-// this branch's classic look. 4.1 asks how Minty keeps the books. With Xero, the next screen is
-// today's Connect to Xero (X1, StepConnectXero) and the wizard goes on as before. On its own: the
-// business type and the cash question (4.2), the sales and expense accounts with Auto Fill (4.3,
-// 4.4) and, with Petty Cash, the five accounts daily closing needs (4.5). Each screen holds its
+// this branch's classic look. The business type comes first, on both paths (required; the user,
+// 2026-12-21: asked before "Connect with Xero"; "None of these" is saved as "other"), then 4.1 asks
+// how Minty keeps the books. With Xero, the next screen is today's Connect to Xero (X1,
+// StepConnectXero) and the wizard goes on as before. On its own: the sales and expense accounts with
+// Auto Fill (4.3, 4.4) and, with Petty Cash, the five accounts daily closing needs (4.5). Each screen holds its
 // picks until its Save & Next (minty-onboarding-api's /accounting routes): the expense list sends
 // its ticks, edits, adds and removes in one PUT /accounting/accounts (2026-11-20), as the Xero
 // expense list sends its ticks in one POST /accounting/xero-accounts.
@@ -91,6 +92,7 @@ const BUSINESS_WORDS: Record<string, string> = {
   retail: "Retail shop",
   service: "Service business",
   general: "General business",
+  other: "General business", // "None of these" takes the General set's suggestions
 };
 const KIND_TYPES: Record<AccountKind, string[]> = {
   sales: ["sales", "revenue", "other_income"],
@@ -126,9 +128,10 @@ const without = (fields: Record<string, string>, key: string) =>
 
 function firstSub(state: Props["state"]): Sub {
   const a = accountingOf(state);
+  // The business type first, even with Xero already connected (the user, 2026-12-21).
+  if (a.businessType === null) return "business";
   if (state.xero.connected || a.mode === "xero") return a.mode ? "xero" : "mode";
   if (a.mode !== "minty") return "mode";
-  if (a.usesSalesCash === null) return "business";
   return salesTicksOf(a).chosen ? "expense" : "sales";
 }
 
@@ -144,7 +147,9 @@ export function StepAccountingSetup(props: Props) {
   const xeroPath = accounting.mode === "xero";
   const subs: Sub[] = useMemo(
     () =>
-      (xeroPath ? ["mode", "xero", "xexpense"] : ["mode", "business", "sales", "expense"]) as Sub[],
+      (xeroPath
+        ? ["business", "mode", "xero", "xexpense"]
+        : ["business", "mode", "sales", "expense"]) as Sub[],
     [xeroPath],
   );
 
@@ -196,10 +201,10 @@ export function StepAccountingSetup(props: Props) {
     else next();
   };
   const backward = () => {
-    if (sub === "mode") return back();
+    if (sub === "business") return back();
     if (sub === "xero") return go("mode");
     const i = subs.indexOf(sub);
-    go(i > 0 ? subs[i - 1] : "mode");
+    go(i > 0 ? subs[i - 1] : "business");
   };
 
   // Accounting Setup's own side menu (owner, 2026-11-18), as Petty Cash Settings has: the path's
@@ -336,7 +341,7 @@ export function StepAccountingSetup(props: Props) {
             toast.error(answer.error);
             return;
           }
-          go(mode === "xero" ? "xero" : "business");
+          go(mode === "xero" ? "xero" : "sales");
         }}
       />,
     );
@@ -698,14 +703,15 @@ function BusinessScreen({
 }: {
   initial: { businessType: BusinessType | null; usesSalesCash: boolean | null };
   nav: (onNext: () => void, busy?: boolean, submitFn?: SubmitFn) => React.ReactNode;
-  onSave: (businessType: BusinessType | null, usesSalesCash: boolean) => Promise<boolean>;
+  onSave: (businessType: BusinessType, usesSalesCash: boolean) => Promise<boolean>;
   /** Save & Exit: the business type saved first (none chosen is not saved), without moving on. */
-  onExitSave: (businessType: BusinessType | null, usesSalesCash: boolean) => Promise<ExitSaved>;
+  onExitSave: (businessType: BusinessType, usesSalesCash: boolean) => Promise<ExitSaved>;
 }) {
-  const answered = initial.usesSalesCash !== null;
+  // "None of these" is the stored "other" (minty-db v0.37); the card keeps its own "none".
   const [business, setBusiness] = useState<BusinessType | "none" | "">(
-    answered ? (initial.businessType ?? "none") : "",
+    initial.businessType === "other" ? "none" : (initial.businessType ?? ""),
   );
+  const chosen = (): BusinessType => (business === "none" ? "other" : (business as BusinessType));
   useStepDraftField("acs.business", business, setBusiness);
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -733,10 +739,7 @@ function BusinessScreen({
     // Owner, 2026-11-18: no cash question here - the sales accounts screen's Sales - Cash tick is
     // it. The save keeps the company's answer as it stands (ticked for a new company), which picks
     // the sheet's set (with or without Cash Sales) as before.
-    const ok = await onSave(
-      business === "none" ? null : (business as BusinessType),
-      initial.usesSalesCash !== false,
-    );
+    const ok = await onSave(chosen(), initial.usesSalesCash !== false);
     if (!ok) setSaving(false);
   };
 
@@ -747,8 +750,8 @@ function BusinessScreen({
         <p>Pick the one closest to your business.</p>
       </div>
       <InfoBox>
-        We&apos;ll suggest accounts for your industry on the next screens. Nothing is added until
-        you press Auto Fill. You can change your business type or any account later in Settings.
+        We&apos;ll use this to suggest accounts for your industry. Nothing is added until you press
+        Auto Fill. You can change your business type later in Settings.
       </InfoBox>
 
       {/* Figma 348:1135: a picture card per business type, the heading asks the question */}
@@ -831,12 +834,7 @@ function BusinessScreen({
       </fieldset>
 
       {nav(save, saving, async () =>
-        business
-          ? onExitSave(
-              business === "none" ? null : (business as BusinessType),
-              initial.usesSalesCash !== false,
-            )
-          : null,
+        business ? onExitSave(chosen(), initial.usesSalesCash !== false) : null,
       )}
     </div>
   );

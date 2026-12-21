@@ -171,10 +171,11 @@ export type InviteRow = {
 /** Step 4's answers (Accounting Setup, Xero optional): how Minty keeps the books, and the two
  * business questions. `null` until answered. */
 export type SetupMode = "minty" | "xero";
-export type BusinessType = "fnb" | "retail" | "service" | "general";
+/** Required, asked before the way of working (2026-12-21); "other" = "None of these" (minty-db v0.37). */
+export type BusinessType = "fnb" | "retail" | "service" | "general" | "other";
 export type AccountingForm = {
   mode: SetupMode | null;
-  /** `null` with `usesSalesCash` set is "None of these". */
+  /** `null` until chosen; "other" is "None of these". */
   businessType: BusinessType | null;
   usesSalesCash: boolean | null;
   /** The sales accounts screen (owner, 2026-11-17): Sales - Electronic Payment and Sales - Delivery
