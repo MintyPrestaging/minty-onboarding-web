@@ -193,12 +193,13 @@ line since 2026-11-18, owner).
   _None of these_), the rest unticked beside them; _Revert_ takes the list's Auto Fill rows off (the
   ones nothing uses yet, `auto_filled`) and the ticked suggestions. The list counts as filled only
   while it has a row Revert would take out, ticked suggestions or shown suggestions, so a kept row
-  such as Cash Over / Short (daily closing uses it) leaves the button on _Auto Fill_. Unticking a
+  such as Cash over/shortage (daily closing uses it) leaves the button on _Auto Fill_. Unticking a
   company account leaves it on screen, unticked; _Remove_ on one asks first (ConfirmDialog
   "Remove <name>?" - "<name> comes off your expense categories when you press Save & Next.",
   _Remove_ / _Go back_) and takes it off the screen; a row added on this screen goes without
   asking. _Edit_ and _Add another_ open the account form (code pre-filled with the next free code
-  for the type, type, name; checked as you type, the empty ones on a refused save, and a code or
+  for the type - the API's `next_code`, moved past the rows held on the screen (`lib/nextCode.ts`; the user,
+  2026-12-21: a second add offered the same 6901 again), catch-alls ending 998/999 left out - type, name; checked as you type, the empty ones on a refused save, and a code or
   name another row on the list has is refused on the form with the API's sentence; the API checks
   again on save). An edit keeps the account's description. Expense accounts sit under _Cost of what
   you sell_ (Direct costs) and _Running the business_, from their type.
@@ -208,7 +209,7 @@ line since 2026-11-18, owner).
 - **Not yet:** the template rows (the accounting team's 8 sheets), so Auto Fill says there are
   no suggestions.
 - **4.4** is drawn as Figma 348:1267: a card per expense account in its group (`.acs-exp`; ticked =
-  teal edge and filled box, a suggestion grey), the sheet's 18 expense accounts (5000-6018) each with its own icon from the design by code (`SHEET_ICONS`, `public/accounting/expense/*.png`, owner 2026-11-18), any other account's icon chosen by name from the design's ten
+  teal edge and filled box, a suggestion grey), the sheet's 18 expense accounts each with its own icon from the design by code (`SHEET_ICONS`, keyed by the 14 Dec 2026 chart's codes since 2026-12-21 - 5001, 6101-6999, `public/accounting/expense/*.png`, owner 2026-11-18), any other account's icon chosen by name from the design's ten
   (`public/accounting/exp-*.svg`; no match: cost of sales "products", else "other"), the menu
   (Edit, Remove) in the card's corner - the frame draws none, but accounts must stay editable -
   and the dashed "Add another category" card; two cards a row on phones, 214px cards from 768px.

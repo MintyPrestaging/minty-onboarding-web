@@ -468,8 +468,8 @@ describe("4.4 Auto Fill and Revert (owner, 2026-11-11)", () => {
       source: "user" as const,
     });
     expenseRows = [
-      { ...account("u1", "6001", "Utilities", "expense"), is_system: false },
-      { ...account("u2", "6018", "System and Subscription Expense", "expense"), is_system: false },
+      { ...account("u1", "6104", "Utilities", "expense"), is_system: false },
+      { ...account("u2", "6909", "System and Subscription Expense", "expense"), is_system: false },
       own("u3", "699", "Catering Rent"),
     ];
     const { view } = renderStep({ ...RETAIL_CHOSEN });
@@ -658,6 +658,22 @@ describe("4.4 changes wait for Save & Next", () => {
         { code: "496", name: "Staff meals", type: "expense", description: "" },
       ],
     });
+  });
+
+  // The user, 2026-12-21: a second add offered the same code again (6901, 6901) - the server's
+  // next code had not seen the row held on the screen.
+  it("a second add offers the code after the one just added, not the same one again", async () => {
+    renderStep({ ...RETAIL_CHOSEN });
+    fireEvent.click(await screen.findByRole("button", { name: /Add another category/ }));
+    expect(screen.getByLabelText(/^Code/)).toHaveValue("400");
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Staff meals" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByRole("checkbox", { name: /Staff meals/ })).toBeChecked();
+
+    fireEvent.click(screen.getByRole("button", { name: /Add another category/ }));
+    expect(screen.getByLabelText(/^Code/)).toHaveValue("401");
+    expect(screen.getByText(/401 is the next free code/)).toBeInTheDocument();
+    expect(writes()).toEqual([]);
   });
 
   it("an add whose code the list already has is refused on the form, before anything is sent", async () => {

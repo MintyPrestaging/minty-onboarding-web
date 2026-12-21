@@ -31,6 +31,7 @@ import {
 } from "../../lib/accountingApi";
 import { accountingOf, salesTicksOf } from "../../lib/wizardSteps";
 import { useStepDraftField } from "../../lib/stepDraft";
+import { nextCodes } from "../../lib/nextCode";
 import type { Result } from "../../lib/api";
 import type { BusinessType, StepProps, SubmitFn } from "../../lib/types";
 
@@ -1042,24 +1043,25 @@ const expenseGlyph = (name: string, type: string) =>
 // 2026-11-18): by code, for a sheet row (an Auto Fill suggestion or an account it added). An account
 // the company made keeps the icon its name matches (expenseGlyph).
 const SHEET_ICONS: Record<string, string> = {
-  "5000": "inventory",
-  "5001": "transport",
-  "5002": "packaging",
-  "6000": "cleaning",
-  "6001": "utilities",
-  "6002": "telephone",
-  "6003": "rent",
-  "6005": "wages",
-  "6006": "professional",
-  "6007": "repairs",
-  "6009": "benefits",
-  "6010": "other",
-  "6011": "marketing",
-  "6012": "licenses",
-  "6013": "delivery-platform",
-  "6016": "insurance",
-  "6017": "stationery",
-  "6018": "system",
+  // the accounting team's final chart (14 Dec 2026; was 5000-6018 until 2026-12-21)
+  "5001": "inventory",
+  "6903": "transport",
+  "6905": "packaging",
+  "6910": "cleaning",
+  "6104": "utilities",
+  "6912": "telephone",
+  "6101": "rent",
+  "6201": "wages",
+  "6301": "professional",
+  "6902": "repairs",
+  "6205": "benefits",
+  "6999": "other",
+  "6302": "marketing",
+  "6904": "licenses",
+  "6304": "delivery-platform",
+  "6907": "insurance",
+  "6908": "stationery",
+  "6909": "system",
 };
 /** The card's icon: the sheet's own for a sheet row, else the name's glyph. */
 function expenseIcon(
@@ -1333,6 +1335,8 @@ function AccountsScreen({
       fromXero: false,
     }));
   const items = [...accountItems, ...addedItems, ...suggestionItems];
+  // The server's next code knows only the saved accounts: count the rows held here too.
+  const nextCode = nextCodes(setup.next_code, items);
 
   const changed =
     held.off.length > 0 ||
@@ -1511,7 +1515,7 @@ function AccountsScreen({
       title="Edit account"
       types={KIND_TYPES[kind]}
       typeLabels={typeLabels}
-      nextCode={setup.next_code}
+      nextCode={nextCode}
       initial={{ code: it.code, name: it.name, type: it.type }}
       submitLabel="Save"
       onCancel={() => setEditing(null)}
@@ -1640,7 +1644,7 @@ function AccountsScreen({
           title="Add an account"
           types={KIND_TYPES[kind]}
           typeLabels={typeLabels}
-          nextCode={setup.next_code}
+          nextCode={nextCode}
           submitLabel="Add"
           onCancel={() => setAdding(false)}
           onSave={addRow}
