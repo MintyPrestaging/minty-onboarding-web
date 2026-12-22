@@ -57,6 +57,7 @@ import {
 } from "../lib/wizardSteps";
 import Stepper from "./Stepper";
 import { useToast } from "./Toast";
+import { trackStep } from "./ui/UsageTrackerHost";
 import type {
   AccountCodesResponse,
   ApiErrorBody,
@@ -122,6 +123,12 @@ export default function OnboardingApp() {
   const [stepLoads, setStepLoads] = useState({ accounts: false, petty: false, bills: false });
   // The open step's draft `clear`, called once its own save has succeeded.
   const stepDraftClear = useRef<(() => void) | null>(null);
+  // Each step is a screen of its own (ui_event, 2026-12-22), once the wizard has settled on where
+  // it resumes - never the step 1 it starts on before then.
+  const settled = serverSlices !== null;
+  useEffect(() => {
+    if (settled) trackStep(current);
+  }, [current, settled]);
   const serverSaved = (step: number, part: StepSlice) =>
     setServerSlices((prev) => (prev ? { ...prev, [step]: { ...prev[step], ...part } } : prev));
   // Logged-in user, passed in by Module 1 on the launch URL after entity creation
