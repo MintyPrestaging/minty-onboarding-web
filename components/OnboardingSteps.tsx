@@ -40,6 +40,7 @@ import { OpeningVideoLink } from "./steps/OpeningVideo";
 import {
   MODULES,
   ModuleSubscriptionSummary,
+  moduleLabelFor,
   priceSelection,
   pricedRows,
 } from "./steps/modulePricing";
@@ -756,6 +757,7 @@ export function StepSelectModule({
           // Absent only in the standalone prototype (no token), where the sheet's first
           // call fails on the missing token before the id is ever read.
           entityId={state.entity.id ?? ""}
+          moduleLabel={moduleLabelFor(sel)}
           /* WHICH CARD IS CURRENTLY BILLING THIS ENTITY, so the picker opens on it rather
              than on the payer's account default. Those are the same card until somebody
              changes one — which is exactly what the Change button above is for. */
@@ -775,7 +777,7 @@ export function StepSelectModule({
             // Payment method row should now name.
             setCardAnswered(false);
             setCardEpoch((n) => n + 1);
-            toast.success("Card saved — we'll bill this entity when the trial ends.");
+            // No toast: the sheet's "<Module> Activated" has just said it (the user, 2026-12-22).
           }}
         />
       ) : null}
@@ -2859,14 +2861,9 @@ export function StepAllSet({
     // longer a moment where this screen has to notice the answer changing under it.
   }, [token, state?.entity?.id]);
 
-  /* "Petty Cash", "Payment Request", or — with both — "SuperMinty", the name step 2 gives
-     the pair. One line covers the sentence and the Module enabled row, so the two cannot
-     drift into describing the same choice differently. */
-  const picked = state.modules || [];
-  const moduleLabel =
-    picked.length > 1
-      ? "SuperMinty"
-      : (MODULES.find((m) => m.id === picked[0]) || {}).title || "your module";
+  /* One name for the choice (`moduleLabelFor`) covers the sentence, the Module enabled row and
+     the billing sheet's "<Module> Activated", so they cannot describe it differently. */
+  const moduleLabel = moduleLabelFor(state.modules || []);
 
   const trialDays = Number(modulePlans?.trial_period_days || 30);
   // Formatted from the SERVER's date. This is not the `firstChargeLabel` that was deleted:
@@ -3037,6 +3034,7 @@ export function StepAllSet({
           token={token}
           entityId={state.entity.id}
           country={state.entity.country}
+          moduleLabel={moduleLabel}
           onClose={() => setBillingOpen(false)}
           /* CONFIRMING HERE FINISHES ONBOARDING. All Set is the terminal screen — a card
              was the last outstanding thing on it, and leaving is all that follows — so

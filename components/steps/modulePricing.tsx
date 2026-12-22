@@ -52,6 +52,14 @@ export const MODULES: ModuleCard[] = [
   },
 ];
 
+/** "Petty Cash", "Payment Request", or - with both - "SuperMinty", the name step 2 gives the
+ *  pair. One rule for every place that names the choice (All Set's sentence and row, the billing
+ *  sheet's "<Module> Activated"), so they cannot describe the same pick differently. */
+export function moduleLabelFor(ids: readonly string[]): string {
+  if (ids.length > 1) return "SuperMinty";
+  return MODULES.find((m) => m.id === ids[0])?.title || "your module";
+}
+
 // Backend module codes → the ids used by MODULES / state.modules above, so the
 // live plan catalog from /api/onboarding/plans can be matched to the picked cards.
 

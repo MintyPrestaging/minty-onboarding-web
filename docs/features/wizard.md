@@ -91,6 +91,12 @@ is changed on the Billing page). The first card is the default (minty-subscripti
 `make_default`; nothing is ever detached); a payer with no account gets the first-account form
 titled "Add card". Step 2's summary shows the card read only ("Visa 4242"), or _Add card_. The
 form's Save is _Save card_, and the "Charged to" card shows no account name (2026-12-14).
+**The sheet ends on "<Module> Activated"** (01-J, the user, 2026-12-22; was "New Card added
+Successfully"): `ModuleActivated` in `components/BillingSheet.tsx` - "<card> is your default payment
+method." (when it is) and "<Module> continues after your free trial; nothing is charged today.", the
+module named by `moduleLabelFor` (`components/steps/modulePricing.tsx`: Petty Cash, Payment Request,
+or SuperMinty for both; All Set names the choice with it too). Both routes show it: a new card saved,
+and _Confirm_ on the card already on file (which used to close with nothing said); _Done_ leaves.
 **_Remove_ under the card takes it off** (the user, 2026-12-21): `ConfirmDialog` "Remove this card?"
 (red _Remove_ / _Go back_), then `withdrawBilling` (`lib/billing.ts` -> `POST /billing/withdraw`)
 takes this entity off the card - the card stays on the billing account - and the row is re-read,
