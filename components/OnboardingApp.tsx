@@ -1348,7 +1348,8 @@ export default function OnboardingApp() {
     const mapping = {
       pettycash: idFor(accountOptions.bank, p.pcAccount),
       deposit: idFor(accountOptions.bank, p.depositAccount),
-      addition: idFor(accountOptions.bank, p.additionAccount || ""),
+      // the Cash Addition Bank Account is hidden for now: cash is added from the deposit bank (2026-12-22)
+      addition: idFor(accountOptions.bank, p.depositAccount),
       director: idFor(accountOptions.director, p.directorCode),
       cash_sale:
         accountingOf(state).usesSalesCash === false
