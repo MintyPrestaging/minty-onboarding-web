@@ -193,7 +193,9 @@ line since 2026-11-18, owner).
   _None of these_), the rest unticked beside them; _Revert_ takes the list's Auto Fill rows off (the
   ones nothing uses yet, `auto_filled`) and the ticked suggestions. The list counts as filled only
   while it has a row Revert would take out, ticked suggestions or shown suggestions, so a kept row
-  such as Cash over/shortage (daily closing uses it) leaves the button on _Auto Fill_. Unticking a
+  such as Cash over/shortage (daily closing uses it) leaves the button on _Auto Fill_. An account daily closing uses (the API's `kept`: any account Petty
+  Cash Settings holds, such as Cash over/shortage or Cash Sales) stays ticked, its box can't be
+  unticked and it has no Edit / Remove menu (the user, 2026-12-22). Unticking a
   company account leaves it on screen, unticked; _Remove_ on one asks first (ConfirmDialog
   "Remove <name>?" - "<name> comes off your expense categories when you press Save & Next.",
   _Remove_ / _Go back_) and takes it off the screen; a row added on this screen goes without

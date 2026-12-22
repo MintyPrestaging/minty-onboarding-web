@@ -35,6 +35,7 @@ const account = (id: string, code: string, name: string, type: string) => ({
   is_system: true,
   from_xero: false,
   used: true,
+  kept: false,
 });
 
 /** The API leaves the cash-sale slot out for a company that banks all its sales. */
@@ -555,6 +556,26 @@ describe("4.4 an expense row", () => {
     expect(screen.getByRole("menuitem", { name: "Remove" })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("an account daily closing uses stays ticked, with no menu (the user, 2026-12-22)", async () => {
+    expenseRows = [
+      account("s1", "420", "Rent", "expense"),
+      { ...account("s2", "6998", "Cash over/shortage", "expense"), kept: true },
+    ];
+    const { next } = renderStep({ ...RETAIL_CHOSEN });
+    const tick = await screen.findByRole("checkbox", { name: /Cash over\/shortage/ });
+    expect(tick).toBeChecked();
+    expect(tick).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "More for Cash over/shortage" })).toBeNull();
+    // the other rows keep theirs
+    expect(screen.getByRole("button", { name: "More for Rent" })).toBeInTheDocument();
+
+    fireEvent.click(tick);
+    expect(tick).toBeChecked();
+    saveAndNext();
+    await waitFor(() => expect(next).toHaveBeenCalledTimes(1));
+    expect(writes()).toEqual([]);
   });
 
   it("Remove on an account the company has asks first, and only Save & Next takes it out", async () => {

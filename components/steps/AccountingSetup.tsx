@@ -1176,6 +1176,8 @@ type Item = {
   /** A row from the accounting team's sheet: an Auto Fill suggestion or an account it added. */
   fromSheet: boolean;
   fromXero: boolean;
+  /** Daily closing uses it (Petty Cash Settings): always ticked, no Edit or Remove (2026-12-22). */
+  kept: boolean;
 };
 
 function AccountsScreen({
@@ -1299,9 +1301,10 @@ function AccountsScreen({
         type: edit?.type ?? a.type,
         description: a.description,
         group: edit ? groupOf(edit.type) : a.group,
-        on: !held.off.includes(a.id),
+        on: !!a.kept || !held.off.includes(a.id),
         fromSheet: a.source === "template",
         fromXero: a.from_xero,
+        kept: !!a.kept,
       };
     });
   const addedItems: Item[] = held.added.map((n) => ({
@@ -1315,6 +1318,7 @@ function AccountsScreen({
     on: n.on,
     fromSheet: false,
     fromXero: false,
+    kept: false,
   }));
   const taken = new Set([
     ...accounts.map((a) => rowKey(a.code, a.name)),
@@ -1333,19 +1337,20 @@ function AccountsScreen({
       on: held.ticked.includes(s.template_id),
       fromSheet: true,
       fromXero: false,
+      kept: false,
     }));
   const items = [...accountItems, ...addedItems, ...suggestionItems];
   // The server's next code knows only the saved accounts: count the rows held here too.
   const nextCode = nextCodes(setup.next_code, items);
 
   const changed =
-    held.off.length > 0 ||
+    held.off.some((id) => !accounts.find((a) => a.id === id)?.kept) ||
     held.ticked.length > 0 ||
     Object.keys(held.edits).length > 0 ||
     held.added.some((n) => n.on);
 
   const toggle = (it: Item) => {
-    if (it.fromXero) return;
+    if (it.fromXero || it.kept) return;
     setHeld((h) =>
       it.origin === "account"
         ? { ...h, off: flip(h.off, it.key), hidden: h.hidden.filter((id) => id !== it.key) }
@@ -1444,7 +1449,7 @@ function AccountsScreen({
     setSaveError("");
     const answer = await accountingApi.saveAccounts(token, entityId, kind, held.ticked, [
       ...accounts
-        .filter((a) => !a.from_xero && !held.off.includes(a.id))
+        .filter((a) => !a.from_xero && (a.kept || !held.off.includes(a.id)))
         .map((a) => {
           const edit = held.edits[a.id];
           return {
@@ -1523,7 +1528,7 @@ function AccountsScreen({
     />
   );
   const menuFor = (it: Item) =>
-    it.origin !== "suggestion" && !it.fromXero ? (
+    it.origin !== "suggestion" && !it.fromXero && !it.kept ? (
       <RowMenu
         name={it.name}
         disabled={busy}
@@ -1586,7 +1591,7 @@ function AccountsScreen({
                       type="checkbox"
                       className="acs-coa-input"
                       checked={it.on}
-                      disabled={busy || it.fromXero}
+                      disabled={busy || it.fromXero || it.kept}
                       onChange={() => toggle(it)}
                     />
                     <span className="acs-coa-check" aria-hidden>
@@ -1612,7 +1617,7 @@ function AccountsScreen({
                         type="checkbox"
                         className="acs-coa-input"
                         checked={it.on}
-                        disabled={busy || it.fromXero}
+                        disabled={busy || it.fromXero || it.kept}
                         onChange={() => toggle(it)}
                       />
                       <span
