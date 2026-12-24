@@ -44,6 +44,8 @@ export type XeroState = {
   connected: boolean;
   /** The tenant name, `""` when not connected. */
   org: string;
+  /** The last connection's day (`YYYY-MM-DD`) on the company's calendar; null when unknown. */
+  last_connected_on?: string | null;
 };
 
 /** Mirrors the POST body of /sales-methods so resume round-trips with no translation. */
@@ -216,6 +218,8 @@ export type InviteResponse =
 export type FinalizeResponse = {
   /** ISO date, or absent when the trial could not be started. */
   trial_end?: string | null;
+  /** The end's day (`YYYY-MM-DD`) on the company's calendar, the day the hub counts to. */
+  trial_ends_on?: string | null;
 };
 
 export type ServerTimeResponse = {

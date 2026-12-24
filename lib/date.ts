@@ -48,6 +48,25 @@ export function formatToday(): string {
   });
 }
 
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * A calendar day the API already put on the company's calendar (`YYYY-MM-DD`: All Set's trial
+ * end, step 4's last connection; the user, 2026-12-24), written as that day wherever the browser
+ * is: read and written in UTC, so a browser west of Greenwich never prints the day before.
+ * `""` for no day, or for anything that is not a bare day. Options as {@link formatDate}'s
+ * (default: the flow's "12 JUN 2026").
+ */
+export function formatDay(
+  day: string | null | undefined,
+  opts: FormatDateOptions = { day: "2-digit", month: "short", year: "numeric" },
+): string {
+  if (!day || !ISO_DAY.test(day)) return "";
+  const date = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  return formatDate(date, { ...opts, timeZone: "UTC" });
+}
+
 /** A Date -> `YYYY-MM-DD` in the LOCAL timezone.
  *
  * Not `toISOString().slice(0, 10)`: that converts to UTC first, so an evening date east of

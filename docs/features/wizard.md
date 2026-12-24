@@ -423,7 +423,15 @@ buttons) do.
 Reaching step 9 runs `completeOnboarding()`: it submits the opening balance and posts
 `/finalize`, which flips the company from `onboarding` to `connected`/`disconnected` and
 starts the trials (minty-onboarding-api → minty-subscription-api `trials/start`, 2026-10-06);
-the screen itself commits nothing, and _Done_ leaves.
+the screen itself commits nothing, and _Done_ leaves. Its "Trial period until" is finalize's
+`trial_ends_on`, the end's day on the company's calendar (the day the hub's countdown reaches;
+the user, 2026-12-24), written as that day in any browser (`lib/date.ts` `formatDay`); an older
+API's `trial_end` instant is dated in the browser.
+
+**Step 7's Cash Sales Contact** creates a new contact with `role: "cash_sale"`, so the API makes
+it a customer, not a supplier (the user, 2026-12-24); the other two pickers make suppliers.
+**A resumed opening balance** stays the API's number, so step 5 shows it in the currency's
+places ("0.00", not "0").
 
 **The trials have no subscriber** (the user, 2026-10-08). Starting a trial is free and
 commits nobody, so finalize establishes no payer for the company. The wizard's one door onto

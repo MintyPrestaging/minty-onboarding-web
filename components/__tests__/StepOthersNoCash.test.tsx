@@ -1,7 +1,8 @@
 // Contact Setup (step 7, the Xero path) for a company that banks all its sales (4.2's "We bank all
 // sales", owner's brief 2026-11-10): it records no cash sales, so no Cash Sales contact is asked for.
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { StepOthers } from "../OnboardingSteps";
 import { ToastProvider } from "../Toast";
@@ -17,6 +18,9 @@ function renderStep(usesSalesCash: boolean) {
   };
   const next = vi.fn();
   const submitContacts = vi.fn().mockResolvedValue({ ok: true });
+  const createContact = vi
+    .fn()
+    .mockResolvedValue({ ok: true, option: { id: "c", label: "Walk-in" } });
   render(
     <ToastProvider>
       <StepOthers
@@ -26,13 +30,13 @@ function renderStep(usesSalesCash: boolean) {
         back={vi.fn()}
         accountOptions={{ contacts: [{ label: "Owner" }] } as never}
         submitContacts={submitContacts}
-        createContact={vi.fn()}
+        createContact={createContact}
         saveAndExit={vi.fn()}
         isLastContentStep={false}
       />
     </ToastProvider>,
   );
-  return { next, submitContacts };
+  return { next, submitContacts, createContact };
 }
 
 describe("Contact Setup and cash sales", () => {
@@ -48,5 +52,29 @@ describe("Contact Setup and cash sales", () => {
     expect(screen.getByText("Cash Sales Contact")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Save & Next/ }));
     expect(submitContacts).not.toHaveBeenCalled();
+  });
+});
+
+// A contact added at Cash Sales Contact is who the sales are from: a customer (the user, 2026-12-24).
+describe("Contact Setup's new contacts", () => {
+  async function addIn(section: string, name: string) {
+    const card = screen.getByText(section).closest(".pc-card") as HTMLElement;
+    const box = within(card).getByRole("textbox");
+    await userEvent.clear(box);
+    await userEvent.type(box, name);
+    await userEvent.click(screen.getByRole("option", { name: new RegExp(`Add .${name}.`) }));
+    await userEvent.click(within(card).getByRole("button", { name: "Create" }));
+  }
+
+  it("asks for a customer from Cash Sales Contact", async () => {
+    const { createContact } = renderStep(true);
+    await addIn("Cash Sales Contact", "Walk-in");
+    expect(createContact).toHaveBeenCalledWith("Walk-in", "cash_sale");
+  });
+
+  it("asks for a plain contact from Director's Contact", async () => {
+    const { createContact } = renderStep(true);
+    await addIn("Director's Contact", "Boss");
+    expect(createContact).toHaveBeenCalledWith("Boss");
   });
 });

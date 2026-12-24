@@ -271,7 +271,8 @@ export type StepProps = {
   skipOpeningBalance: () => Promise<Result>;
   submitAccountCodes: () => Promise<Result>;
   submitContacts: () => Promise<Result>;
-  createContact: (name: string) => Promise<ContactResult>;
+  /** `"cash_sale"`: step 7's Cash Sales Contact, made a customer (the user, 2026-12-24). */
+  createContact: (name: string, role?: "cash_sale") => Promise<ContactResult>;
   submitBills: () => Promise<Result>;
   submitPettyCodes: () => Promise<Result>;
   /** Step 5's page (Sales or Opening Balance), held by the wizard for its side menu. */

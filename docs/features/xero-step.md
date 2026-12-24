@@ -30,7 +30,10 @@ sync and sends the browser back to the wizard root with one of:
 
 On every landing at step 4 or later the app re-reads `GET /state` and takes
 `xero.connected` / `xero.org` from the database, so a reload after the round-trip is
-consistent.
+consistent. The connected card's **Last connected** is `xero.last_connected_on` (the day of the
+last connection on the company's calendar, `formatDay`), or today's date right after a
+`xero=connected` return; unknown leaves the line out. It showed the design's "07 May 2026"
+until 2026-12-24.
 
 **The currency follows Xero once linked (2026-11-24).** Xero can't change an organisation's
 currency, so accounts-api refuses an organisation whose currency isn't the company's (the

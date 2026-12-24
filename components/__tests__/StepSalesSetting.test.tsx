@@ -71,6 +71,32 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// A resumed balance arrives as the API's number and shows in the currency's places: a saved 0 is
+// "0.00", not "0" (24 Dec prestaging run-through).
+describe("StepSalesSetting -- a resumed opening balance", () => {
+  it("shows a saved 0 as 0.00", async () => {
+    serverToday("2001-02-03");
+    const start = initialState();
+    start.pettyCash = { ...start.pettyCash, openingBalance: 0, openingDate: "2000-12-25" };
+    render(
+      <ToastProvider>
+        <StepSalesSetting
+          state={start}
+          set={vi.fn()}
+          next={vi.fn()}
+          back={vi.fn()}
+          submitSalesMethods={vi.fn(() => Promise.resolve({ ok: true as const }))}
+          submitOpeningBalance={vi.fn(() => Promise.resolve({ ok: true as const }))}
+          saveAndExit={vi.fn()}
+          pettySub="opening"
+          setPettySub={vi.fn()}
+        />
+      </ToastProvider>,
+    );
+    expect(await screen.findByDisplayValue("0.00")).toBeInTheDocument();
+  });
+});
+
 describe("StepSalesSetting -- the opening date's default", () => {
   it("is the server's today, not the browser's", async () => {
     serverToday("2001-02-03");

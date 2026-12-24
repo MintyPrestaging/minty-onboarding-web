@@ -11,7 +11,10 @@ import type { StepProps, XeroCurrency } from "../../lib/types";
 
 function renderStep(
   xeroChoose: boolean,
-  state: { xero: { connected: boolean; org: string }; entity: { name: string } } = {
+  state: {
+    xero: { connected: boolean; org: string; lastConnected?: string };
+    entity: { name: string };
+  } = {
     xero: { connected: false, org: "" },
     entity: { name: "Shop" },
   },
@@ -111,5 +114,23 @@ describe("StepConnectXero, a Xero organisation in another currency", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByText(/uses .* in Xero/)).not.toBeInTheDocument();
     expect(clearXeroCurrency).not.toHaveBeenCalled();
+  });
+});
+
+// "Last connected" is the database's day (the user, 2026-12-24); it showed the design's
+// "07 May 2026" whenever the session had not just come back from Xero.
+describe("StepConnectXero, Last connected", () => {
+  it("shows the day it is given", () => {
+    renderStep(false, {
+      xero: { connected: true, org: "Xero Org", lastConnected: "23 DEC 2026" },
+      entity: { name: "Shop" },
+    });
+    expect(screen.getByText("23 DEC 2026")).toBeInTheDocument();
+  });
+
+  it("leaves the line out when the day is unknown, never the placeholder", () => {
+    renderStep(false, { xero: { connected: true, org: "Xero Org" }, entity: { name: "Shop" } });
+    expect(screen.queryByText(/Last connected/)).not.toBeInTheDocument();
+    expect(screen.queryByText("07 May 2026")).not.toBeInTheDocument();
   });
 });

@@ -23,7 +23,7 @@ import { toAmountString } from "@/lib/amount";
 import { fetchCurrencies } from "@/lib/refData";
 import { currencyDecimals } from "./steps/pettyCashFields";
 import { StepAccountingSetup } from "./steps/AccountingSetup";
-import { formatToday } from "@/lib/date";
+import { formatDay, formatToday } from "@/lib/date";
 import { urlFor } from "../lib/apiRoutes";
 import { FLASK_BASE } from "../lib/flaskBase";
 import { HANDOFF_CODE_REFUSED, redeemHandoffCodeOnce } from "@minty/shared/handoff";
@@ -435,7 +435,12 @@ export default function OnboardingApp() {
         },
         modules,
         xero: payload.xero?.connected
-          ? { connected: true, org: payload.xero.org || prev.xero.org }
+          ? {
+              connected: true,
+              org: payload.xero.org || prev.xero.org,
+              // the database's day (the user, 2026-12-24), never a placeholder
+              lastConnected: formatDay(payload.xero.last_connected_on) || prev.xero.lastConnected,
+            }
           : prev.xero,
         // Step 4's answers (Accounting Setup); absent from an older API, which keeps the defaults.
         accounting: payload.accounting
@@ -463,7 +468,8 @@ export default function OnboardingApp() {
           ...(Array.isArray(sm.delivery) ? { deliveryMethods: sm.delivery } : {}),
           ...(ob?.opening_date ? { openingDate: ob.opening_date } : {}),
           ...(obAmount !== undefined && obAmount !== null
-            ? { openingBalance: String(obAmount) }
+            ? // the API's number: step 5 shows it in the currency's places ("0.00", not "0")
+              { openingBalance: obAmount }
             : {}),
           // Step 5 skipped, no balance since (2026-11-26): the step counts as done.
           ...(payload.opening_skipped ? { openingSkipped: true } : {}),
@@ -943,18 +949,27 @@ export default function OnboardingApp() {
       const payload = await res.json().catch(() => null);
       if (!payload) return null;
       const connected = !!(payload.xero && payload.xero.connected);
+      const lastConnected = connected ? formatDay(payload.xero.last_connected_on) : "";
       setState((prev) => {
         if (!!prev.xero.connected === connected) {
-          // Still matches: only refresh the org label if the backend has one.
-          return connected && payload.xero.org && payload.xero.org !== prev.xero.org
-            ? { ...prev, xero: { ...prev.xero, org: payload.xero.org } }
+          // Still matches: only refresh the org label and the last connection's day if the
+          // backend has them.
+          const org = connected && payload.xero.org ? payload.xero.org : prev.xero.org;
+          const last = lastConnected || prev.xero.lastConnected;
+          return org !== prev.xero.org || last !== prev.xero.lastConnected
+            ? { ...prev, xero: { ...prev.xero, org, lastConnected: last } }
             : prev;
         }
         // Connection state changed under us — reconcile to the backend.
         return connected
           ? {
               ...prev,
-              xero: { ...prev.xero, connected: true, org: payload.xero.org || prev.xero.org },
+              xero: {
+                ...prev.xero,
+                connected: true,
+                org: payload.xero.org || prev.xero.org,
+                lastConnected: lastConnected || prev.xero.lastConnected,
+              },
             }
           : { ...prev, xero: { ...prev.xero, connected: false, org: "" } };
       });
@@ -1424,7 +1439,7 @@ export default function OnboardingApp() {
   // don't have to leave onboarding to add one. On success the returned
   // {id, label} is appended to accountOptions.contacts (no re-fetch needed) and
   // returned so the caller can select it in the relevant role dropdown.
-  const createContact = async (name: string): Promise<ContactResult> => {
+  const createContact = async (name: string, role?: "cash_sale"): Promise<ContactResult> => {
     const trimmed = (name || "").trim();
     if (!trimmed) return { ok: false, error: "Who should I put down as the contact?" };
     if (!token || !state.entity.id) {
@@ -1437,7 +1452,11 @@ export default function OnboardingApp() {
       const res = await onboardingFetch(urlFor(`/api/onboarding/contacts/create`), {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ entity_id: state.entity.id, name: trimmed }),
+        body: JSON.stringify({
+          entity_id: state.entity.id,
+          name: trimmed,
+          ...(role ? { role } : {}),
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -1825,7 +1844,8 @@ export default function OnboardingApp() {
       // And every step's draft for this company (lib/stepDraft.ts).
       if (draftScope)
         for (const n of DRAFT_STEPS) removeDraft(draftKey(draftScope, STEP_DRAFT_FORM, String(n)));
-      return { ok: true, trialEnd: data?.trial_end || null };
+      // the company's day when the API sends it (2026-12-24), the hub's day too
+      return { ok: true, trialEnd: data?.trial_ends_on || data?.trial_end || null };
     } catch {
       return { ok: false, error: "I couldn't reach the server. Mind trying again?" };
     }

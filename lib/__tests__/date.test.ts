@@ -5,7 +5,7 @@
 // point of these tests is to pin the behaviour that consolidation settled on.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { formatDate, formatToday, toIsoDate } from "../date";
+import { formatDate, formatDay, formatToday, toIsoDate } from "../date";
 
 /** Run `fn` as if the machine were in `tz`. Node re-reads process.env.TZ on change. */
 function withTz(tz: string, fn: () => void) {
@@ -133,5 +133,29 @@ describe("toIsoDate", () => {
         expect(toIsoDate(new Date(2026, 10, 1, 1, 30))).toBe("2026-11-01");
       });
     });
+  });
+});
+
+// A day the API already put on the company's calendar (`YYYY-MM-DD`: All Set's trial end, step 4's
+// last connection; the user, 2026-12-24) is shown as that day wherever the browser is.
+describe("formatDay", () => {
+  it("shows the calendar day in the flow shape, west of Greenwich too", () => {
+    withTz("America/New_York", () => expect(formatDay("2027-01-22")).toBe("22 JAN 2027"));
+    withTz("Asia/Hong_Kong", () => expect(formatDay("2027-01-22")).toBe("22 JAN 2027"));
+  });
+
+  it("takes formatDate's options", () => {
+    withTz("America/Los_Angeles", () =>
+      expect(
+        formatDay("2027-01-22", { day: "numeric", month: "short", year: "numeric", upper: false }),
+      ).toBe("22 Jan 2027"),
+    );
+  });
+
+  it("is empty for no day or one that is not a day", () => {
+    expect(formatDay(null)).toBe("");
+    expect(formatDay("")).toBe("");
+    expect(formatDay("2027-01-22T02:00:00Z")).toBe("");
+    expect(formatDay("soon")).toBe("");
   });
 });

@@ -17,7 +17,7 @@ import { useToast } from "./Toast";
 import { fetchCountries, fetchCurrencies, fetchDialCodes } from "@/lib/refData";
 import { currencyForCountry } from "@/lib/countryCurrency";
 import { formatAmount } from "@/lib/amount";
-import { formatDate } from "@/lib/date";
+import { formatDate, formatDay } from "@/lib/date";
 import { BillingError, fetchBillingStatus, withdrawBilling } from "@/lib/billing";
 import { urlFor } from "../lib/apiRoutes";
 import {
@@ -838,7 +838,8 @@ export function StepConnectXero({
   | "saveAndExit"
 >) {
   const connected = state.xero.connected;
-  const lastConnected = state.xero.lastConnected || "07 May 2026";
+  // The database's day (the user, 2026-12-24); unknown leaves the line out.
+  const lastConnected = state.xero.lastConnected || "";
   const xeroEntity = state.xero.org || state.entity.name || "Your entity";
   const [disconnecting, setDisconnecting] = useState(false);
   const toast = useToast();
@@ -954,9 +955,11 @@ export function StepConnectXero({
             <div className="card-title">Connection Status</div>
             {connected ? (
               <div className="status-meta">
-                <div>
-                  Last connected: <b>{lastConnected}</b>
-                </div>
+                {lastConnected ? (
+                  <div>
+                    Last connected: <b>{lastConnected}</b>
+                  </div>
+                ) : null}
                 <div>
                   Xero Entity: <b>{xeroEntity}</b>
                 </div>
@@ -2085,7 +2088,8 @@ export function StepOthers({
                 onChange: (v) => upd("cashSaleContact", v),
                 options: contactLabels,
                 error: showErrors && !p.cashSaleContact,
-                onAddNew: createContact,
+                // who the sales are from: made a customer (the user, 2026-12-24)
+                onAddNew: (name: string) => createContact(name, "cash_sale"),
               },
             ]}
           />
@@ -2873,13 +2877,11 @@ export function StepAllSet({
      of what is about to be shown is still unknown. */
   const ready = !committing && hasConsent !== null;
 
+  // `trialEnd` is the company's day (`trial_ends_on`, 2026-12-24), shown as that day; an older
+  // API's instant is dated in the browser as before.
+  const trialEndOpts = { day: "numeric", month: "short", year: "numeric", upper: false } as const;
   const trialEndLabel = trialEnd
-    ? formatDate(new Date(trialEnd), {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        upper: false,
-      })
+    ? formatDay(trialEnd, trialEndOpts) || formatDate(new Date(trialEnd), trialEndOpts)
     : null;
 
   return (
