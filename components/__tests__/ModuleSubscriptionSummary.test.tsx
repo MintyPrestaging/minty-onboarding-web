@@ -67,9 +67,9 @@ describe("ModuleSubscriptionSummary payment method", () => {
     });
     const chip = container.querySelector(".sub-pay-card .pm-brand");
     expect(chip).not.toBeNull();
-    // The chip's card-shaped field, as in the sheet - not the cropped summary mark.
-    expect(chip!.querySelector("svg")).toHaveAttribute("viewBox", "0 0 46 30");
-    expect(chip!.querySelectorAll("circle")).toHaveLength(2);
+    // Mastercard's own artwork in the chip, as in the sheet - not a drawing of it.
+    expect(chip!.querySelector("img")).toHaveAttribute("src", "/card-brands/mastercard.svg");
+    expect(chip!.querySelector("svg")).toBeNull();
   });
 
   // One default card per subscriber (`MULTI_BILLING_ACCOUNTS` off, the user 2026-12-14): the

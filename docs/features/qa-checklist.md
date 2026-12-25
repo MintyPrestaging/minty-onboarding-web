@@ -48,14 +48,15 @@ pettycashv3.entities WHERE id = '<id>';` — one row, `status = 'onboarding'`, t
       chosen).
 - [ ] Picking the second module while one is already selected fires the confetti burst
       from behind the cards' two top corners, and it is gone within ~2 seconds.
-- [ ] The price summary shows the plan, the card under its network's mark (our own
-      wordmark — Mastercard's circles drawn as circles, not the issuer's artwork), and the
-      after-trial price.
+- [ ] The price summary shows the plan, the card under its network's mark (the network's
+      own artwork for all seven networks, `public/card-brands`; the name in its
+      colour for any other brand), and the after-trial price.
 - [ ] The billing sheet (card capture + consent) opens from this step and Stripe.js loads
       only once it is opened, not on page load.
 - [ ] Card network marks on this screen and on minty-web's equivalent summary sit in the
-      same white chip (`pm-brand`, 56 x 36) as the Payment Methods sheet — spot-check side
-      by side if both are available.
+      same chip (`pm-brand`, 56 x 36) as the Payment Methods sheet — spot-check side by side
+      if both are available, in Light and Dark (Dark: Visa white, Mastercard, Amex and UnionPay on
+      the dark chip; JCB, Discover and Diners on a white chip).
 - [ ] **DB:** `SELECT * FROM pettycashv3.entity_function_map WHERE entity_id = '<id>';`
       reflects exactly the modules picked — this table is Flask's, written through the
       `/modules` proxy, not by this service.

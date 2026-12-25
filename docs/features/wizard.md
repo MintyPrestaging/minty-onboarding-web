@@ -117,12 +117,17 @@ account default, else the first card - each only if it has not expired - or on n
 Confirm waits for a new card. minty-subscription-api refuses an expired card on
 `/billing/authorize` (409) as well.
 
-A card's network mark is `components/CardBrand.tsx`: our own wordmark (Mastercard's circles
-drawn as circles), never the issuers' licensed artwork. Every saved card wears it in the
-same white chip (`pm-brand`, 56 x 36), the Payment Methods sheet and the module step's
-summary alike (the user, 2026-11-25: no bare marks), and "ending in NNNN" never splits
-(`.card-last4`), so a phone breaks after the brand name. The component still has a cropped
-`fit="mark"` that nothing draws now. minty-web's copy (`CardBrandChip`) draws the same chip
+A card's network mark is `components/CardBrand.tsx`. Visa, Mastercard, American Express,
+JCB, UnionPay, Discover and Diners Club are each network's own artwork, unaltered, from `public/card-brands` (returned
+2026-12-21; `SOURCES.md` there: where each file came from and its rules), drawn as an `<img>`
+filling the chip; in Dark, Visa swaps to its white mark (`.card-mark-dark`), Mastercard's one
+symbol, Amex's Blue Box and UnionPay's transparent PNG serve both, and JCB, Discover and
+Diners - artwork that needs a white ground - keep a white chip. Every
+other brand and every wallet keeps the fallback, the network's name in its colour. Every
+saved card wears it in the same chip (`pm-brand`, 56 x 36), the Payment Methods sheet and the
+module step's summary alike (the user, 2026-11-25: no bare marks), and "ending in NNNN" never
+splits (`.card-last4`), so a phone breaks after the brand name. The component still has a
+cropped `fit="mark"` (the fallback only) that nothing draws now. minty-web's copy (`CardBrandChip`) draws the same chip
 in every place; change the two together.
 
 ## Accounting Setup — step 4, Xero optional
@@ -526,7 +531,7 @@ words the wizard shows; the app never invents a message for a status it does not
 
 Unit (`npm test`): `lib/__tests__/wizardSteps.test.ts` (with the Minty-on-its-own rules), `components/__tests__/AccountingSetup.test.tsx` (step 4's screens, fetch mocked; 4.4's held list: no write until Save & Next, one PUT, a refusal keeps it, Save & Exit, the draft restores it), `validation.test.ts`, `invites.test.ts`,
 `components/__tests__/Stepper.test.tsx`, `HeaderMenu.test.tsx`, `components/ui/__tests__/sidebarHost.test.ts` and `lib/__tests__/profileApi.test.ts` (the side menu and My Profile), `StepChrome.test.tsx`, `StepInvite.test.tsx` (the arrival prompt's Ok / Skip; the cancel question; the pending list, its load and the Resend countdown), `MintySelect.test.tsx` (the type-to-add hint), `pettyCashFields.test.tsx`,
-`MethodList.test.tsx`, `CardBrand.test.tsx` (the two fits and their crops), `components/__tests__/StepDraft.test.tsx` and
+`MethodList.test.tsx`, `CardBrand.test.tsx` (the networks' artwork and its Dark chip; the fallback's two fits and crops), `components/__tests__/StepDraft.test.tsx` and
 `lib/__tests__/stepDraft.test.ts` (the auto-saved drafts: kept after 2 s, a reload puts them back
 at once with the invite form, a stale one dropped, Save & Next clears), the sign-out and 401 cases in
 `sidebarHost.test.ts` and `onboardingFetch.test.ts`. Browser (`npm run test:e2e`): `e2e/drafts.spec.ts` (the draft put
