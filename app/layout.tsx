@@ -5,6 +5,7 @@ import { SessionExpiredHost } from "@minty/shared/ui";
 import "./globals.css";
 import { ToastProvider } from "@/components/Toast";
 import { SidebarShell } from "@/components/ui/SidebarShell";
+import { TokenRenewalHost } from "@/components/ui/TokenRenewalHost";
 import { UsageTrackerHost } from "@/components/ui/UsageTrackerHost";
 
 // The faces, self-hosted through next/font as minty-web and minty-payment-request-web do
@@ -55,6 +56,7 @@ export default function RootLayout({
         </ToastProvider>
         <SessionExpiredHost />
         <UsageTrackerHost />
+        <TokenRenewalHost />
       </body>
     </html>
   );

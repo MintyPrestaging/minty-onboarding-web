@@ -32,6 +32,7 @@ import { isTermsOwed, termsPanelUrl } from "@minty/shared/termsOwed";
 import { noteFailure, tabSessionId, uuid } from "@minty/shared/tracker";
 
 import { FLASK_BASE } from "@/lib/flaskBase";
+import { renewSoon, successorOf } from "@/lib/renew";
 import { isSessionExpired, sessionExpiredShown, showSessionExpired } from "@/lib/sessionExpired";
 import { readJwtClaims, readTabToken, signInAgainUrl, TAB_ENTITY_KEY } from "@/lib/wizardSession";
 
@@ -103,6 +104,14 @@ async function notTheirSetup(res: Response): Promise<boolean> {
 
 export async function onboardingFetch(input: string, init?: RequestInit): Promise<Response> {
   const headers = new Headers(init?.headers);
+  // A token in its last minutes is renewed first (lib/renew.ts, 2026-12-25), never a relaunch; a
+  // call still carrying a renewed token goes out with its fresh one.
+  const sent = headers.get("Authorization") || "";
+  if (sent.startsWith("Bearer ")) {
+    await renewSoon();
+    const current = successorOf(sent.slice(7));
+    if (`Bearer ${current}` !== sent) headers.set("Authorization", `Bearer ${current}`);
+  }
   const requestId = uuid();
   headers.set("X-Request-ID", requestId);
   headers.set("X-Minty-Session", tabSessionId());

@@ -40,6 +40,15 @@ open step survives as an auto-saved draft in this browser (2026-11-20, [wizard.m
 "Auto-saved drafts"): the relaunch lands on the step and offers it back. Only an explicit
 sign-out (the menu's Logout) removes the person's drafts, before the token is forgotten.
 
+**Renewed before it runs out (2026-12-25).** In its last 6 minutes the onboarding token is swapped at
+accounts-api's `POST /api/handoff/renew` (only an onboarding token, only from this app, only while the
+sign-in is open) - before every call that carries it (`lib/onboardingFetch.ts`) and every 30 s while
+the wizard is open (`components/ui/TokenRenewalHost.tsx`) - through `@minty/shared/renew` over this
+tab's sessionStorage (`lib/renew.ts`). The wizard keeps its own copy in state and writes it back to
+the tab on every change, so a renewal is announced (`useRenewedToken`) and the copy follows; until
+it does, a call carrying the old token goes out with the fresh one (`successorOf`). A refusal
+changes nothing: the call's own 401 decides as below.
+
 ## 2. Sign-in left this app (phase 2, 2026-10-05)
 
 Log in, sign up and invitations were this app's `/auth` and `/auth/confirm` until 2026-10-05.

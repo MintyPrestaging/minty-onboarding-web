@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { onboardingFetch } from "@/lib/onboardingFetch";
 import { sessionExpiredShown } from "@/lib/sessionExpired";
+import { useRenewedToken } from "@/lib/renew";
 import ReactDOM from "react-dom";
 import Icon from "./Icon";
 import { friendlyError } from "../lib/errorCopy";
@@ -140,6 +141,8 @@ export default function OnboardingApp() {
   });
   // Short-lived JWT from Module 1 used to create the entity on Step 1.
   const [token, setToken] = useState("");
+  // a renewed token replaces the wizard's copy, or the copy would be written back over it
+  useRenewedToken(setToken);
   // Whose drafts these are: the person in the token, and the company once it exists (before step 1
   // is saved there is none - the token's own, if it names one).
   const draftScope = useMemo(() => {
