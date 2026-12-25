@@ -54,6 +54,8 @@ Flask's `/` (log in). Deleted with the pages:
 
 ## Branch preview sets (2026-10-13)
 
+The `preview.yml` workflow that built them was deleted on 2026-12-25 (GitHub refuses `pull_request_target` on public repos by default, and live is `main` only); the notes below are history.
+
 On `pr-<branch>-onboarding.dailyminty.com` this app has no sign-in page and no token of its own:
 sign in on the set's `my` host, and Flask launches the wizard (and returns the Xero step) into the
 same set - it remembers the set for 30 minutes from any same-site trip (minty-accounts-api
