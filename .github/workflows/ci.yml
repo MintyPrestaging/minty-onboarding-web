@@ -1,8 +1,8 @@
 # Types, lint, the unit tests, the route check and a production build. The workflow body is
 # shared: minty-live/.github -> .github/workflows/next-web.yml
 #
-# Browser tests (npm run test:e2e) need four services and the whole stack; they are not in the
-# stack job yet, because walk/resume need a disposable entity Minty's seed does not create.
+# Browser tests (npm run test:e2e) need four services and the whole stack: minty-accounts-api's
+# e2e workflow (suite minty-onboarding-web) runs them against its seed's E2E Onboarding Shop.
 name: ci
 
 on:

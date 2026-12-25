@@ -53,6 +53,14 @@ the Django service verifies this token exactly as it verifies Flask's — signat
 expiry, scope, and that the user exists. `resume.spec.ts` proves that, by asserting a
 forged, expired or wrong-scope token is refused.
 
+### In the stack job
+
+minty-accounts-api's e2e workflow ("Run workflow", suite `minty-onboarding-web`) stands the
+stack up and sets all three for you: the run's generated `SECRET_KEY`, `e2e-terms@minty.test`
+(the account holding the Terms the onboarding API asks for), and `E2E Onboarding Shop`, which
+its `scripts/e2e_seed.py` puts back to status `onboarding`, saved step 2, no modules and no
+subscription rows on every run (`minty-accounts-api/docs/features/stack-e2e.md`).
+
 ### The dedicated test entity
 
 `ee72f706-49f2-4690-83d6-e5f8d284ba2c` — _"E2E Test Entity (do not use)"_, status
