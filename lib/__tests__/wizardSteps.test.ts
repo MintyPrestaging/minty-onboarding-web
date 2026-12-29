@@ -548,13 +548,21 @@ describe("Minty on its own", () => {
 // Setup were saved with, yet those steps stayed unlocked (and ticked) as before.
 describe("maxReachedAfterModeChange", () => {
   it("brings the furthest step back to Accounting Setup when one chosen mode becomes the other", () => {
-    expect(maxReachedAfterModeChange("minty", "xero", 8)).toBe(4);
-    expect(maxReachedAfterModeChange("xero", "minty", 6)).toBe(4);
+    expect(maxReachedAfterModeChange("minty", "xero", 8, false)).toBe(4);
+    expect(maxReachedAfterModeChange("xero", "minty", 6, false)).toBe(4);
+  });
+
+  it("keeps the step after it open when Accounting Setup is done in the new mode, as /state says", () => {
+    // the user, 2026-12-29: a reload opened Petty Cash Settings (the server's max_reached 5) where
+    // the page had locked it straight after the switch - both now open it; 6-8 stay locked
+    expect(maxReachedAfterModeChange("xero", "minty", 8, true)).toBe(5);
+    expect(maxReachedAfterModeChange("minty", "xero", 6, true)).toBe(5);
+    expect(maxReachedAfterModeChange("xero", "minty", 4, true)).toBe(4);
   });
 
   it("leaves it when the mode is first chosen, chosen again, or the wizard is not past step 4", () => {
-    expect(maxReachedAfterModeChange(null, "minty", 8)).toBe(8);
-    expect(maxReachedAfterModeChange("minty", "minty", 8)).toBe(8);
-    expect(maxReachedAfterModeChange("minty", "xero", 3)).toBe(3);
+    expect(maxReachedAfterModeChange(null, "minty", 8, true)).toBe(8);
+    expect(maxReachedAfterModeChange("minty", "minty", 8, false)).toBe(8);
+    expect(maxReachedAfterModeChange("minty", "xero", 3, false)).toBe(3);
   });
 });

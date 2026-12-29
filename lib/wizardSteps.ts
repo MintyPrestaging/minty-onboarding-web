@@ -79,15 +79,19 @@ export function deriveResumeStep(s: WizardState, savedStep: unknown): ResumeDeci
  * The furthest step reached after step 4's way of working changes (TESTING 2026-12-29): one chosen
  * mode becoming the other takes away or puts back the accounts the later steps were saved with
  * (onboarding-api sends the saved step back to 4 too), so they lock again until gone through. A
- * first choice, the same choice again, or a wizard not yet past step 4 keeps it.
+ * first choice, the same choice again, or a wizard not yet past step 4 keeps it. Step 5 stays open
+ * when Accounting Setup is done in the new mode (`stepFourDone`, `isStepComplete(4)`): /state counts
+ * it done then (`max_reached` 5), and a reload opened it where the page had locked it (the user,
+ * 2026-12-29: both open it).
  */
 export function maxReachedAfterModeChange(
   before: AccountingForm["mode"],
   after: AccountingForm["mode"],
   maxReached: number,
+  stepFourDone: boolean,
 ): number {
   if (!before || !after || before === after) return maxReached;
-  return Math.min(maxReached, 4);
+  return Math.min(maxReached, stepFourDone ? 5 : 4);
 }
 
 /** Step 4's answers, with an empty default for a session saved before they existed. */

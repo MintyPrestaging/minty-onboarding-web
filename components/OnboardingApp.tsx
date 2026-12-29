@@ -234,11 +234,12 @@ export default function OnboardingApp() {
    */
 
   const setupMode = accountingOf(state).mode;
+  const stepFourDone = isStepComplete(4, state);
   useEffect(() => {
     const before = modeSeen.current;
     modeSeen.current = setupMode;
-    setMaxReached((m) => maxReachedAfterModeChange(before, setupMode, m));
-  }, [setupMode]);
+    setMaxReached((m) => maxReachedAfterModeChange(before, setupMode, m, stepFourDone));
+  }, [setupMode, stepFourDone]);
   const activeIds = useMemo(
     () => getActiveStepIds(state.modules, setupMode),
     [state.modules, setupMode],

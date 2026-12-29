@@ -383,7 +383,10 @@ Delivery list beside its Non-cash list.
   mode turns Minty to Xero or back, the in-memory `maxReached` drops to 4
   (`maxReachedAfterModeChange`, `lib/wizardSteps.ts`) and onboarding-api sends the saved step back
   to 4: the steps after it were saved with the accounts the switch took away (TESTING: Minty ->
-  Xero -> Minty resumed on step 8 with no account code).
+  Xero -> Minty resumed on step 8 with no account code). When Accounting Setup is done in the new
+  mode (`isStepComplete(4)`: Minty with its questions answered, or Xero connected) it drops to 5
+  instead, as `/state`'s `max_reached` says: a reload opened Petty Cash Settings where the page had
+  locked it (the user, 2026-12-29: both open it; steps 6-8 stay locked).
 - **Only the person who started the setup finishes it (owner, 2026-12-08).** onboarding-api
   answers any other member 403 `code: "setup_owner_only"`, on `/state` as on every step. The
   answer sends the browser to the company list once (`lib/onboardingFetch.ts`, accounts-api's
