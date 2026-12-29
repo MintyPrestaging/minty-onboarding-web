@@ -52,6 +52,7 @@ import {
   getDisplaySteps,
   initialState,
   isStepComplete,
+  maxReachedAfterModeChange,
   mintyOnItsOwn,
   pettyIds,
   salesTicksOf,
@@ -82,6 +83,7 @@ import type {
 import type {
   AccountOptions,
   PettySub,
+  AccountingForm,
   StepProps,
   SubmitFn,
   WizardState,
@@ -115,6 +117,9 @@ export default function OnboardingApp() {
   const [current, setCurrent] = useState(1);
   const [state, setState] = useState(initialState);
   const [maxReached, setMaxReached] = useState(1);
+  // Step 4's way of working as last seen: a change from one chosen mode to the other locks the
+  // steps after it again (maxReachedAfterModeChange; TESTING 2026-12-29).
+  const modeSeen = useRef<AccountingForm["mode"]>(null);
   // The open step's auto-saved draft (lib/stepDraft.ts, components/StepDraft.tsx): each step's
   // values as the server last gave or took them - from GET /state on resume (nothing saved before
   // a company exists), the step's own loads and each successful save - so a draft can say whether
@@ -229,6 +234,11 @@ export default function OnboardingApp() {
    */
 
   const setupMode = accountingOf(state).mode;
+  useEffect(() => {
+    const before = modeSeen.current;
+    modeSeen.current = setupMode;
+    setMaxReached((m) => maxReachedAfterModeChange(before, setupMode, m));
+  }, [setupMode]);
   const activeIds = useMemo(
     () => getActiveStepIds(state.modules, setupMode),
     [state.modules, setupMode],

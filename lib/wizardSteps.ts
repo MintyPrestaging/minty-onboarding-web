@@ -75,6 +75,21 @@ export function deriveResumeStep(s: WizardState, savedStep: unknown): ResumeDeci
   return { step: lastSaved, needsXero: false };
 }
 
+/**
+ * The furthest step reached after step 4's way of working changes (TESTING 2026-12-29): one chosen
+ * mode becoming the other takes away or puts back the accounts the later steps were saved with
+ * (onboarding-api sends the saved step back to 4 too), so they lock again until gone through. A
+ * first choice, the same choice again, or a wizard not yet past step 4 keeps it.
+ */
+export function maxReachedAfterModeChange(
+  before: AccountingForm["mode"],
+  after: AccountingForm["mode"],
+  maxReached: number,
+): number {
+  if (!before || !after || before === after) return maxReached;
+  return Math.min(maxReached, 4);
+}
+
 /** Step 4's answers, with an empty default for a session saved before they existed. */
 export function accountingOf(s: Pick<WizardState, "accounting">): AccountingForm {
   return s.accounting || { mode: null, businessType: null, usesSalesCash: null };

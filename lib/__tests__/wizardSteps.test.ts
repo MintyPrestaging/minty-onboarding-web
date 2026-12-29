@@ -14,6 +14,7 @@ import type { WizardState } from "../types";
 
 const MODULE_SETS: ModuleId[][] = [[], ["pettyCash"], ["bills"], ["pettyCash", "bills"]];
 import {
+  maxReachedAfterModeChange,
   STEPS,
   deriveResumeStep,
   getActiveStepIds,
@@ -540,5 +541,20 @@ describe("Minty on its own", () => {
     delete (old as Loose).accounting;
     expect(isStepComplete(4, old)).toBe(false);
     expect(deriveResumeStep(old, 5)).toEqual({ step: 5, needsXero: true });
+  });
+});
+
+// TESTING 2026-12-29: Minty -> Xero -> Minty took away the accounts the steps after Accounting
+// Setup were saved with, yet those steps stayed unlocked (and ticked) as before.
+describe("maxReachedAfterModeChange", () => {
+  it("brings the furthest step back to Accounting Setup when one chosen mode becomes the other", () => {
+    expect(maxReachedAfterModeChange("minty", "xero", 8)).toBe(4);
+    expect(maxReachedAfterModeChange("xero", "minty", 6)).toBe(4);
+  });
+
+  it("leaves it when the mode is first chosen, chosen again, or the wizard is not past step 4", () => {
+    expect(maxReachedAfterModeChange(null, "minty", 8)).toBe(8);
+    expect(maxReachedAfterModeChange("minty", "minty", 8)).toBe(8);
+    expect(maxReachedAfterModeChange("minty", "xero", 3)).toBe(3);
   });
 });
