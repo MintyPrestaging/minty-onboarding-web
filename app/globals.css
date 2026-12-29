@@ -4980,6 +4980,29 @@ textarea {
   background: var(--color-status-warning-ink);
 }
 /* Change and Set up: the design's sizes, with a 44px tap area around them */
+/* 4.4's daily-closing accounts (2026-12-29): the role card with its account picked in place */
+.acs-closing {
+  margin-top: 24px;
+}
+/* the picker on its own full-width row on a phone; beside the icon, under the text, from md */
+.acs-closing .acs-role-card {
+  flex-wrap: wrap;
+}
+.acs-closing-row {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.acs-closing-row .acs-role-account {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+@media (min-width: 768px) {
+  .acs-closing-row {
+    margin-left: 72px;
+  }
+}
 .acs-role-change,
 .acs-role-setup {
   position: relative;

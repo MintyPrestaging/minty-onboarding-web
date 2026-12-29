@@ -27,6 +27,7 @@ import {
   type AccountingSetup as Setup,
   type AccountKind,
   type Answer,
+  type SlotRole,
   type Suggestion,
 } from "../../lib/accountingApi";
 import { accountingOf, salesTicksOf } from "../../lib/wizardSteps";
@@ -448,6 +449,7 @@ export function StepAccountingSetup(props: Props) {
           if (answer) setSetup(answer);
           forward();
         }}
+        onSetup={setSetup}
       />,
     );
   }
@@ -1137,6 +1139,108 @@ function RowMenu({
   );
 }
 
+/** 4.4's daily-closing accounts (2026-12-29): the business type's picks shown, and changeable, so
+ * no company goes on with Cash over/shortage unseen. A change saves at once (`POST /accounting/
+ * slots`); nothing here holds Save & Next back. The choices are the saved accounts of the right
+ * type - one ticked above but not saved yet shows here after Save & Next, and Petty Cash Settings
+ * can change it any time. */
+const DAILY_CLOSING: { role: SlotRole; title: string; body: string }[] = [
+  {
+    role: "discrepancy",
+    title: "Cash over/shortage",
+    body: "Extra or missing cash found at the cash count is recorded here.",
+  },
+  {
+    role: "cash_sale",
+    title: "Cash sales",
+    body: "The cash takings on each day's report are recorded here.",
+  },
+];
+const accountLabel = (a: Account) => (a.code ? `${a.code} · ${a.name}` : a.name);
+
+function DailyClosingAccounts({
+  setup,
+  token,
+  entityId,
+  basedOn,
+  disabled,
+  onSetup,
+}: {
+  setup: Setup;
+  token: string;
+  entityId: string;
+  basedOn: string;
+  disabled: boolean;
+  onSetup?: (answer: Setup) => void;
+}) {
+  const toast = useToast();
+  const [saving, setSaving] = useState<SlotRole | null>(null);
+  const roles = DAILY_CLOSING.filter((r) => setup.slots[r.role]);
+  if (roles.length === 0) return null;
+  const choose = async (role: SlotRole, accountId: string) => {
+    setSaving(role);
+    const answer = await accountingApi.setSlot(token, entityId, role, accountId);
+    if (!answer.ok) {
+      setSaving(null);
+      toast.error(answer.error);
+      return;
+    }
+    const fresh = await accountingApi.setup(token, entityId);
+    setSaving(null);
+    if (fresh.ok) onSetup?.(fresh);
+  };
+  return (
+    <section className="acs-group acs-closing" aria-labelledby="acs-closing-title">
+      <h3 className="acs-group-title" id="acs-closing-title">
+        Daily closing accounts
+      </h3>
+      <ul className="acs-roles">
+        {roles.map((r) => {
+          const slot = setup.slots[r.role];
+          const fieldId = `acs-closing-${r.role}`;
+          return (
+            <li key={r.role} className={"acs-role" + (slot.account ? "" : " is-missing")}>
+              <div className="acs-role-card">
+                <span className={`acs-role-icon is-${r.role}`} aria-hidden>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/accounting/slot-${r.role}.svg`} width={37} height={37} alt="" />
+                </span>
+                <div className="acs-role-text">
+                  <p className="acs-role-title">{r.title}</p>
+                  <p className="acs-role-body">{r.body}</p>
+                </div>
+                <div className="acs-closing-row">
+                  <div className="acs-closing-pick">
+                    <MintySelect
+                      id={fieldId}
+                      ariaLabel={`Account for ${r.title.toLowerCase()}`}
+                      ariaDescribedBy={`${fieldId}-note`}
+                      value={slot.account?.id ?? ""}
+                      placeholder="Choose an account"
+                      options={slot.options.map((o) => ({ value: o.id, label: accountLabel(o) }))}
+                      disabled={disabled || saving !== null}
+                      onChange={(id) => {
+                        if (id && id !== slot.account?.id) void choose(r.role, id);
+                      }}
+                    />
+                  </div>
+                  <p className="acs-role-account" id={`${fieldId}-note`}>
+                    {!slot.account
+                      ? "No account chosen yet."
+                      : slot.suggested
+                        ? `Suggested for ${basedOn}. Change it if another account fits better.`
+                        : "Your choice."}
+                  </p>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 /** What the list holds until Save & Next (plan item 4, 2026-11-20), as X3 holds its ticks. */
 type HeldRow = { key: string; code: string; name: string; type: string; on: boolean };
 type Held = {
@@ -1188,6 +1292,7 @@ function AccountsScreen({
   businessType,
   nav,
   onSaved,
+  onSetup,
 }: {
   kind: AccountKind;
   setup: Setup;
@@ -1197,6 +1302,8 @@ function AccountsScreen({
   nav: (onNext: () => void, busy: boolean, submitFn: SubmitFn) => React.ReactNode;
   /** Saved (the step as the API now answers it), or nothing to save: the wizard moves on. */
   onSaved: (answer: Setup | null) => void;
+  /** The step read again after a daily-closing account was changed here (it saves at once). */
+  onSetup?: (answer: Setup) => void;
 }) {
   const toast = useToast();
   const accounts = setup.accounts[kind];
@@ -1240,6 +1347,36 @@ function AccountsScreen({
       current = false;
     };
   }, [wantsSuggestions, suggestions, token, entityId, kind]);
+
+  // 4.4 opens with the business type's usual expense accounts ticked (2026-12-29: customers went
+  // on without seeing what was suggested). Only on a list with nothing of the company's own yet
+  // (a kept daily-closing row, Cash over/shortage, doesn't count) and nothing held or restored;
+  // as Auto Fill, it writes nothing until Save & Next. Once per visit: a Revert stays reverted.
+  const primed = useRef(false);
+  const untouched = kind === "expense" && !!entityId && accounts.every((a) => a.kept);
+  useEffect(() => {
+    if (primed.current || !untouched) return;
+    primed.current = true;
+    let current = true;
+    void accountingApi.suggestions(token, entityId, kind).then((offer) => {
+      if (!current) return;
+      current = false;
+      if (!offer.ok || !offer.options?.length) return;
+      const own = new Set(accounts.map((a) => rowKey(a.code, a.name)));
+      const usual = offer.options
+        .filter((o) => o.ticked && !own.has(rowKey(o.code, o.name)))
+        .map((o) => o.template_id);
+      // a draft put back meanwhile wins: only an untouched list is ticked
+      setHeldState((h) => (h === NOTHING_HELD && usual.length ? { ...h, ticked: usual } : h));
+      setSuggestions((s) => s ?? offer.options);
+    });
+    return () => {
+      // left before the answer came (or React's development double run): the next run asks again
+      if (current) primed.current = false;
+      current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on the list as it opened
+  }, [untouched]);
 
   // Auto Fill only READS what the template offers (GET /accounting/autofill writes nothing) and
   // ticks its usual rows here; Save & Next adds them.
@@ -1509,7 +1646,9 @@ function AccountsScreen({
       ? filled
         ? `Based on ${basedOn}. You can add, remove or rename these later.`
         : null
-      : "Staff pick from these when they add an expense.";
+      : filled
+        ? `Suggested for ${basedOn}. Untick any you don't need before you continue. Staff pick from these when they add an expense.`
+        : "Staff pick from these when they add an expense.";
   const noun = kind === "sales" ? "sales category" : "category";
   const listNoun = kind === "sales" ? "sales categories" : "expense categories";
 
@@ -1674,6 +1813,16 @@ function AccountsScreen({
             </>
           )}
         </button>
+      )}
+      {!sales && entityId && (
+        <DailyClosingAccounts
+          setup={setup}
+          token={token}
+          entityId={entityId}
+          basedOn={basedOn}
+          disabled={busy}
+          onSetup={onSetup}
+        />
       )}
       {saveError && (
         <p className="field-required" role="alert">

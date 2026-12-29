@@ -187,6 +187,20 @@ line since 2026-11-18, owner).
   4.2, the sales accounts, 4.4; the Xero path 4.1, X1, X3. 4.3's row design (Figma 348:1209: `.acs-coa-row`, the bag or
   scooter glyph, the dashed add row) moved to step 5's sales-method lists. 4.4 uses Petty Cash
   Settings' `.autofill-btn` with the design's logo (`public/accounting/autofill-logo.png`).
+- **4.4 opens with the business type's suggestions, and shows daily closing's accounts (2026-12-29;
+  customers went on with Cash over/shortage unseen).** On a list with nothing of the company's own
+  yet (only kept rows, such as Cash over/shortage), the screen reads the template once (`GET
+/accounting/autofill`) and ticks its usual rows, exactly as _Auto Fill_ does: held, sent only with
+  Save & Next, and _Revert_ clears them; a restored draft wins. The info box then reads "Suggested
+  for <business>. Untick any you don't need before you continue." Below the list, **Daily closing
+  accounts** (`DailyClosingAccounts`, the old 4.5 role cards' look) shows Cash over/shortage and,
+  for a company with cash sales, Cash sales: a picker of the saved accounts of the right type,
+  saved at once (`POST /accounting/slots`, then the step read again), with "Suggested for
+  <business>. Change it if another account fits better." while the account is still the template's
+  (the API's `suggested`), else "Your choice.". It never holds Save & Next back (the user,
+  2026-12-29: no gate). A row ticked but not yet saved is offered there after Save & Next; Petty
+  Cash Settings can change both any time. The Xero path is unchanged (step 6 asks for the
+  discrepancy account from Xero, required).
 - **4.4** the expense accounts. **Every change waits for Save & Next (2026-11-20, plan item 4),**
   as X3's ticks do: ticks, unticks, _Edit_, _Add another_, _Remove_, _Auto Fill_ and _Revert_ all
   change only the screen's held list (`Held` in `AccountsScreen`), and Save & Next sends it in ONE

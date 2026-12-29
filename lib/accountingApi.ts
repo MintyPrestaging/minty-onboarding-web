@@ -31,13 +31,20 @@ export type Account = {
   from_xero: boolean;
 };
 
-export type Slot = { account: Account | null; options: Account[] };
+export type Slot = {
+  account: Account | null;
+  /** The business type's own pick, still in place (2026-12-29: 4.4's daily-closing card tags it). */
+  suggested?: boolean;
+  options: Account[];
+};
 
 export type AccountingSetup = {
   mode: SetupMode | null;
   business_type: BusinessType | null;
   uses_sales_cash: boolean | null;
   business_answered: boolean;
+  /** The template set the suggestions come from: the business type, or "general" for "None of these". */
+  suggested_for?: string;
   /** The sales accounts screen (2026-11-17): the ticks in effect, and whether they were chosen. */
   sells_cash?: boolean;
   sells_electronic?: boolean;

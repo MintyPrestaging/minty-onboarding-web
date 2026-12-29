@@ -124,6 +124,13 @@ last_connected_at FROM pettycashv3.entities WHERE id = '<id>';` — connect sets
 
 ## Step 4 — Expense accounts, Minty on its own ([wizard.md](wizard.md), 4.4)
 
+- [ ] A new company (business type answered, Minty on its own) opens 4.4 with the type's usual
+      expense accounts ticked and "Suggested for <business>" in the info box; nothing is written
+      until Save & Next, and only the ticked ones are created.
+- [ ] _Daily closing accounts_ shows Cash over/shortage (and Cash sales with cash sales) marked
+      "Suggested for <business>"; choosing another account saves at once and reads "Your
+      choice." **DB:** `entity_pettycash_settings.discrepancy_account_id` is the chosen account.
+      Save & Next works without touching it.
 - [ ] At 360, 768 and 1440px: tick, untick, _Edit_, _Add another_, _Auto Fill_ and _Revert_
       send nothing (DevTools → Network: no POST, PATCH, DELETE or PUT; _Auto Fill_ is one GET
       `/accounting/autofill`). An unticked account stays on screen, unticked.

@@ -21,6 +21,8 @@ let refusals: Record<string, { status: number; body: unknown }>;
 let expenseRows: ReturnType<typeof account>[];
 let connected: boolean;
 let bankAllSales: boolean;
+/** The discrepancy slot GET /accounting answers (none chosen unless a test sets it). */
+let discrepancySlot: Record<string, unknown> | null;
 
 const account = (id: string, code: string, name: string, type: string) => ({
   id,
@@ -62,7 +64,7 @@ function setupAnswer() {
       petty_cash: { account: petty, options: [petty] },
       bank: { account: null, options: [petty] },
       cash_sale: { account: null, options: [] },
-      discrepancy: { account: null, options: [] },
+      discrepancy: discrepancySlot ?? { account: null, options: [] },
       director: { account: null, options: [] },
     },
     slots_ready: 1,
@@ -79,6 +81,7 @@ beforeEach(() => {
   expenseRows = [];
   connected = false;
   bankAllSales = false;
+  discrepancySlot = null;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
@@ -823,6 +826,90 @@ describe("4.4 changes wait for Save & Next", () => {
     act(() => setters["acs.held.expense"](kept));
     expect(screen.getByRole("checkbox", { name: /Repairs/ })).not.toBeChecked();
     expect(writes()).toEqual([]);
+  });
+});
+
+// 2026-12-29: customers went on with the suggested accounts unseen - 4.4 now opens with the business
+// type's usual expense accounts ticked, and shows daily closing's Cash over/shortage to change.
+describe("4.4 opens with the business type's suggestions", () => {
+  const offer = {
+    based_on: "retail",
+    options: [
+      {
+        template_id: "t1",
+        code: "6003",
+        name: "Rent",
+        type: "expense",
+        ticked: true,
+        added: false,
+      },
+      {
+        template_id: "t2",
+        code: "6007",
+        name: "Repairs",
+        type: "expense",
+        ticked: false,
+        added: false,
+      },
+    ],
+  };
+  const overShort = {
+    ...account("d1", "6998", "Cash over/shortage", "expense"),
+    is_system: false,
+    kept: true,
+  };
+
+  it("ticks the usual ones on an untouched list, says so, and sends them only with Save & Next", async () => {
+    answers["/api/onboarding/accounting/autofill"] = offer;
+    expenseRows = [overShort];
+    const { next } = renderStep({ ...RETAIL_CHOSEN });
+    expect(await screen.findByRole("checkbox", { name: /Rent/ })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /Repairs/ })).not.toBeChecked();
+    expect(
+      screen.getByText(/Suggested for Retail shop\. Untick any you don't need/),
+    ).toBeInTheDocument();
+    expect(writes()).toEqual([]);
+    saveAndNext();
+    await waitFor(() => expect(next).toHaveBeenCalledTimes(1));
+    expect(putCalls()[0].body).toMatchObject({ kind: "expense", template_ids: ["t1"] });
+  });
+
+  it("a list with the company's own accounts is not ticked for it", async () => {
+    answers["/api/onboarding/accounting/autofill"] = offer;
+    expenseRows = [
+      { ...account("u1", "499", "Sundries", "expense"), is_system: false, source: "user" },
+    ];
+    renderStep({ ...RETAIL_CHOSEN });
+    expect(await screen.findByText("Sundries")).toBeInTheDocument();
+    expect(calls.some((c) => c.url.includes("/accounting/autofill"))).toBe(false);
+    expect(screen.queryByRole("checkbox", { name: /Rent/ })).toBeNull();
+  });
+
+  it("shows Cash over/shortage as suggested, and a change saves it at once", async () => {
+    const own = { ...account("u2", "6905", "Till differences", "expense"), is_system: false };
+    discrepancySlot = { account: overShort, suggested: true, options: [overShort, own] };
+    expenseRows = [overShort];
+    renderStep({ ...RETAIL_CHOSEN });
+    const closing = await screen.findByRole("region", { name: "Daily closing accounts" });
+    expect(within(closing).getByText("Cash over/shortage")).toBeInTheDocument();
+    expect(
+      within(closing).getByText(
+        "Suggested for Retail shop. Change it if another account fits better.",
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(closing).getByRole("button", { name: "Account for cash over/shortage" }),
+    );
+    fireEvent.click(screen.getByRole("option", { name: /6905 · Till differences/ }));
+    await waitFor(() =>
+      expect(writes()).toEqual([
+        {
+          url: "/api/onboarding/accounting/slots",
+          method: "POST",
+          body: { entity_id: "e-1", role: "discrepancy", account_id: "u2" },
+        },
+      ]),
+    );
   });
 });
 
