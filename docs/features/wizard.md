@@ -248,7 +248,7 @@ line since 2026-11-18, owner).
 **The steps after step 4 follow it (owner, 2026-11-11).** Petty Cash Settings' side menu lists
 `pettyIds(mode)`: step 5 alone for Minty on its own, "1 Sales, 2 Account Code, 3 Contact Setup"
 on Xero and for a company with no mode (2026-11-11); step 7 is "Contact Setup". The account-codes read
-(steps 5-7) never runs for Minty on its own (it is Xero's, and answered 409 with an error toast).
+(steps 5-7) never runs for Minty on its own (it is Xero's, and answered 409 with an error toast). A side-menu item is ticked once passed (before the furthest step reached), except a Xero company's **Account Code**, which also needs its Petty Cash account saved: the account-codes read's `mapping_defaults.pettycash`, or a successful save (2026-12-29: a switch from Minty to Xero empties it, onboarding-api `ed8513d`, and the tick used to stay; `SideRailAccountCode.test.tsx`).
 Step 5's Auto Fill no longer touches the old expense ticks; step 7 sends no cash-sale contact for
 a company banking all its sales (the API clears it anyway). Step 8 lists step 4's expense
 accounts (minty-onboarding-api's `/bill-codes`: 4.4's for Minty on its own, pre-ticked from the

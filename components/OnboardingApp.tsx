@@ -122,6 +122,10 @@ export default function OnboardingApp() {
   const [serverSlices, setServerSlices] = useState<Record<number, StepSlice> | null>(null);
   // Steps 6-8 read their values after they open: their drafts wait for those reads.
   const [stepLoads, setStepLoads] = useState({ accounts: false, petty: false, bills: false });
+  // A Xero company's Account Code (6) as the server holds it: is its Petty Cash account saved?
+  // null until read. The side rail ticks Account Code only when it is (2026-12-29: a switch from
+  // Minty to Xero empties it, onboarding-api ed8513d, and the tick followed position alone).
+  const [accountCodesSaved, setAccountCodesSaved] = useState<boolean | null>(null);
   // The open step's draft `clear`, called once its own save has succeeded.
   const stepDraftClear = useRef<(() => void) | null>(null);
   // Each step is a screen of its own (ui_event, 2026-12-22), once the wizard has settled on where
@@ -1292,6 +1296,7 @@ export default function OnboardingApp() {
 
         const md = data.mapping_defaults || {};
         const cd = data.contact_defaults || {};
+        setAccountCodesSaved(!!md.pettycash);
         const labelFor = (list: { id: string; label: string }[], id: string | undefined) => {
           const found = id ? list.find((o) => o.id === id) : null;
           return found ? found.label : "";
@@ -1399,6 +1404,7 @@ export default function OnboardingApp() {
           ok: false,
           error: friendlyError(data, "I couldn't save those account codes. Mind trying again?"),
         };
+      setAccountCodesSaved(!!mapping.pettycash);
       return { ok: true };
     } catch {
       return { ok: false, error: "I couldn't reach the server. Mind trying again?" };
@@ -2081,8 +2087,12 @@ export default function OnboardingApp() {
               );
               const active = index === here;
               // ticked: passed, or finished on an earlier visit (before the furthest step reached)
+              // A Xero company's Account Code also needs its Petty Cash account saved (2026-12-29).
+              const unsaved = item.id === 6 && setupMode === "xero" && accountCodesSaved === false;
               const done =
-                !active && (here >= 0 ? index < here || item.id < maxReached : current > item.id);
+                !active &&
+                !unsaved &&
+                (here >= 0 ? index < here || item.id < maxReached : current > item.id);
               // A sub-step is reachable once the user has been there. Forward
               // jumps to an incomplete step are still blocked inside goto(), so
               // clicking a not-yet-eligible item is a safe no-op; we disable it
