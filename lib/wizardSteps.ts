@@ -82,7 +82,7 @@ export function deriveResumeStep(s: WizardState, savedStep: unknown): ResumeDeci
  * first choice, the same choice again, or a wizard not yet past step 4 keeps it. Step 5 stays open
  * when Accounting Setup is done in the new mode (`stepFourDone`, `isStepComplete(4)`): /state counts
  * it done then (`max_reached` 5), and a reload opened it where the page had locked it (the user,
- * 2026-12-29: both open it).
+ * 2026-12-29: both open it), switching back to it included.
  */
 export function maxReachedAfterModeChange(
   before: AccountingForm["mode"],
@@ -90,8 +90,10 @@ export function maxReachedAfterModeChange(
   maxReached: number,
   stepFourDone: boolean,
 ): number {
-  if (!before || !after || before === after) return maxReached;
-  return Math.min(maxReached, stepFourDone ? 5 : 4);
+  if (!before || !after || before === after || maxReached < 4) return maxReached;
+  // set, not lowered: switching back to a mode whose step 4 is done raises a 4 left by the
+  // switch before to 5, as /state does at once (TESTING's retest of 1e7e3ce, 2026-12-29)
+  return stepFourDone ? 5 : 4;
 }
 
 /** Step 4's answers, with an empty default for a session saved before they existed. */

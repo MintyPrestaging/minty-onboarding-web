@@ -557,7 +557,9 @@ describe("maxReachedAfterModeChange", () => {
     // the page had locked it straight after the switch - both now open it; 6-8 stay locked
     expect(maxReachedAfterModeChange("xero", "minty", 8, true)).toBe(5);
     expect(maxReachedAfterModeChange("minty", "xero", 6, true)).toBe(5);
-    expect(maxReachedAfterModeChange("xero", "minty", 4, true)).toBe(4);
+    // TESTING 2026-12-29 (retest of 1e7e3ce): Minty -> Xero lowered it to 4; back to Minty, where
+    // step 4 is done, /state said 5 at once while the page kept 4 until a reload
+    expect(maxReachedAfterModeChange("xero", "minty", 4, true)).toBe(5);
   });
 
   it("leaves it when the mode is first chosen, chosen again, or the wizard is not past step 4", () => {
