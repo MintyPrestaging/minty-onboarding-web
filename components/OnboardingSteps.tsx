@@ -1546,6 +1546,10 @@ export function StepSalesSetting({
             account="Sales - Electronic Payment"
             placeholder="Enter payment method name"
             methods={p.electronicMethods || []}
+            otherList={{
+              title: "Delivery",
+              methods: ticks.delivery ? p.deliveryMethods || [] : [],
+            }}
             error={methodError("electronic")}
             autoFilled={isAutofilled}
             onAdd={(name) => {
@@ -1563,6 +1567,10 @@ export function StepSalesSetting({
             glyph="delivery"
             placeholder="Enter delivery method name"
             methods={p.deliveryMethods || []}
+            otherList={{
+              title: "Electronic",
+              methods: ticks.electronic ? p.electronicMethods || [] : [],
+            }}
             error={methodError("delivery")}
             autoFilled={isAutofilled}
             onAdd={(name) => {

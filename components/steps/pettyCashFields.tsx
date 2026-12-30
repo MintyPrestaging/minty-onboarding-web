@@ -70,6 +70,9 @@ type MethodListProps = {
   /** Said under the list after a refused Save & Next: a ticked account with no method yet (the
    * user, 2026-12-11). */
   error?: string;
+  /** The other sales account's list, by its title: a name there is refused here (the user,
+   * 2026-12-30) - the API looks a method up by name, so it would land on that list instead. */
+  otherList?: { title: string; methods: string[] };
 };
 
 /** Step 5's method list (Figma 464:73 row 2; rows since 2026-11-26, owner): a card per sales account,
@@ -87,6 +90,7 @@ export function MethodList({
   glyph = "sales",
   account,
   error,
+  otherList,
 }: MethodListProps) {
   const [name, setName] = useState("");
   // A name typed but not added yet is kept in the step's auto-saved draft (lib/stepDraft.ts).
@@ -162,8 +166,11 @@ export function MethodList({
   };
 
   const typed = name.trim();
-  const already = typed ? methods.find((m) => m.toLowerCase() === typed.toLowerCase()) : undefined;
-  const canAdd = !!typed && !already;
+  const same = (m: string) => m.toLowerCase() === typed.toLowerCase();
+  const already = typed ? methods.find(same) : undefined;
+  const elsewhere = !!typed && !already && !!otherList?.methods.some(same);
+  const taken = !!already || elsewhere;
+  const canAdd = !!typed && !taken;
   const submit = () => {
     if (!canAdd) return;
     onAdd(typed);
@@ -257,15 +264,15 @@ export function MethodList({
         <label className="sr-only" htmlFor={inputId}>
           New {title} method
         </label>
-        <div className={"field pc-add-field" + (already ? " field-error" : "")}>
+        <div className={"field pc-add-field" + (taken ? " field-error" : "")}>
           <input
             ref={inputRef}
             id={inputId}
             type="text"
             placeholder={placeholder}
             value={name}
-            aria-invalid={!!already || !!error}
-            aria-describedby={already ? inputId + "-msg" : error ? inputId + "-need" : undefined}
+            aria-invalid={taken || !!error}
+            aria-describedby={taken ? inputId + "-msg" : error ? inputId + "-need" : undefined}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -291,7 +298,12 @@ export function MethodList({
           {already} is already in this list.
         </div>
       )}
-      {error && !already && (
+      {elsewhere && otherList && (
+        <div className="field-required" id={inputId + "-msg"}>
+          {typed} is already used in {otherList.title}. Use a different name.
+        </div>
+      )}
+      {error && !taken && (
         <div className="field-required" id={inputId + "-need"} role="alert">
           {error}
         </div>

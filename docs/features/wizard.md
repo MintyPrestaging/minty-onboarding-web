@@ -349,7 +349,10 @@ the handle with a mouse, finger or pen (pointer events, `touch-action: none` on 
 phones reorder too; the row lifts and follows the pointer, the row under it is tinted, Escape or a
 cancelled pointer drops the drag) or press the arrow keys on it - and an always-there add field with
 "+ Add", primary once something is typed and disabled while empty; a name already in the list is
-refused as you type). After an add the field empties and keeps the focus, and the new row is lit
+refused as you type, and so is a name on the other ticked list - "Not Used is already used in
+Electronic. Use a different name." (the user, 2026-12-30, `MethodList`'s `otherList`: the API looks
+a method up by name, and production's "Not Used" in both lists saved no delivery method; the API
+refuses it too, 400)). After an add the field empties and keeps the focus, and the new row is lit
 mint for 1.5 s (no toast). **Auto Fill's shimmer (2026-11-26, owner):** with every shown list empty
 and Auto Fill not pressed for 5 s, a mint band sweeps across the button every 4 s (`AutofillButton`'s
 `shimmer`, hidden on hover and under reduced motion); a click on Auto Fill or the first method added

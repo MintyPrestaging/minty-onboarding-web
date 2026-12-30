@@ -137,6 +137,18 @@ describe("adding", () => {
     expect(onAdd).not.toHaveBeenCalled();
   });
 
+  it("refuses a name on the other list and says which (the user, 2026-12-30)", async () => {
+    const { onAdd } = setup({ otherList: { title: "Delivery", methods: ["Not Used"] } });
+    await userEvent.type(field(), "not used");
+    expect(addButton()).toBeDisabled();
+    expect(field()).toHaveAttribute("aria-invalid", "true");
+    expect(
+      screen.getByText("not used is already used in Delivery. Use a different name."),
+    ).toBeInTheDocument();
+    await userEvent.type(field(), "{Enter}");
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+
   it("does not add to the list itself -- the parent owns the data", async () => {
     const { onChange, names } = setup();
     await userEvent.type(field(), "PayMe{Enter}");
